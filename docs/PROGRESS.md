@@ -17,7 +17,7 @@ Each dev edits **only their own rows** (ai/CLAUDE.md §2). Status: `todo` | `in 
 | C1 | Dev C | Refactor midterm pipeline into colorid/ | done | 2026-12-18 | `colorid/` per §4.3; 77-shade palette CSV; 37 tests pass; names match color.py on synthetic patches and all 4 `samples/` images |
 | C2 | Dev C | Color fixes for midterm failures + regression | in progress | 2026-12-18 | v2 fixes + 145-shade palette + `color_regression.py` done; synthetic sims: 4/5 failures fixed (F4 glass not), 0/8 controls regressed; 83 tests pass. **Pending:** real re-shoots in `test_media/unseen/regression/cases.csv` |
 | C3 | Dev C | inference.py: YOLOv8 + color | in progress | 2026-12-18 | `inference.py` (image/folder/video/webcam, ByteTrack + EMA, predictions.csv merge, Figma overlay + side panel), notebook, 11 tests (94 total pass). Verified with `yolov8s.pt` on images + video + `--track`. **Pending:** live webcam check on a laptop |
-| C4 | Dev C | Unseen test set + disjointness check | todo | | |
+| C4 | Dev C | Unseen test set + disjointness check | in progress | 2026-12-18 | `check_unseen_disjoint.py` (pHash + mirror vs all v1 splits, video frames 1/s, manifest schema + coverage report) verified on synthetic fixtures (planted mirrored/resized leak caught at distance 0; distinct scenes ≥ 16); capture plan + manifest guide in `test_media/unseen/README.md`. **Pending:** group photo/video shoot, manifest rows, real run → `results/unseen/disjoint_check.txt` |
 | C5 | Dev C | Unseen testing + error analysis + limitations | todo | | |
 | C6 | Dev C | (Optional) v2 web demo | todo | | |
 | D1 | Dev D | Repo scaffold, ai/ folder, AI-free commit checks, CI, contracts, branches | done | 2026-12-18 | Scaffold + ai/ + commit-msg hook + CI on `dev-d/docs`; merge to main pending |
