@@ -1,7 +1,29 @@
-# Handoff log
+# Handoff log (index)
 
-**Append-only.** One line per entry: `YYYY-MM-DD HH:MM | from Dev X → Dev Y | request | status`.
-Status: `open` | `accepted` | `done` | `rejected (reason)`. Contract changes (ai/CLAUDE.md §4) need Dev D's approval here.
+Requests between devs live in **one file per dev**, so two branches never append to the same file and rebases
+cannot conflict:
+
+| File | Owner | Holds |
+|---|---|---|
+| [`docs/handoff/A.md`](handoff/A.md) | Dev A | entries `from Dev A → …` |
+| [`docs/handoff/B.md`](handoff/B.md) | Dev B | entries `from Dev B → …` |
+| [`docs/handoff/C.md`](handoff/C.md) | Dev C | entries `from Dev C → …` |
+| [`docs/handoff/D.md`](handoff/D.md) | Dev D | entries `from Dev D → …` |
+
+## Rules
+
+- **Edit only your own file**, `docs/handoff/<your letter>.md`, and only by **appending a line at the bottom**.
+  Never edit, reorder or delete an existing line, in your file or anyone else's.
+- One line per entry: `YYYY-MM-DD HH:MM | from Dev X → Dev Y | request | status`. `X` must be the file's letter.
+  Status: `open` | `accepted` | `done` | `rejected (reason)`.
+- **Replying or changing a status:** the dev who answers appends a new line to *their own* file that starts the
+  request field with `re: <date time of the original> Dev <X>`, e.g.
+  `2026-12-19 09:00 | from Dev D → Dev B | re: 2026-12-18 19:45 Dev B: pinned ultralytics <8.4 | done`.
+  The latest reply gives the current status.
+- Contract changes (ai/CLAUDE.md §4) need Dev D's approval, written as such a reply in `docs/handoff/D.md`.
+- Do not add entries to this file. Only Dev D edits it (index and risk register).
+- `python scripts/verify_contracts.py` checks the format, that each line sits in its sender's file, time order, and
+  (against `origin/main`) that a file was only appended to.
 
 ## Risk register
 
@@ -12,10 +34,3 @@ Status: `open` | `accepted` | `done` | `rejected (reason)`. Contract changes (ai
 | R3 | Colab GPU session times out during training | Dev B | Save runs/ to Drive each epoch; `patience=50`, 40 epochs ≈ 1 h on T4 | open |
 | R4 | Unseen media overlaps the training set | Dev C | `scripts/check_unseen_disjoint.py` must pass (C4) | open |
 | R5 | AI attribution lines slip into commits or PR bodies | All | `git config core.hooksPath .githooks` once per clone; CI job `ai-attribution` | open |
-
-## Entries
-
-2026-12-18 18:30 | from Dev D → Dev A, B, C | Run `git config core.hooksPath .githooks` once in your clone; AI instructions moved to `ai/` (root `CLAUDE.md` is an import stub) | open
-2026-12-18 19:45 | from Dev B → Dev D | `requirements-final.txt` allows ultralytics 8.4.x, which writes plots as SVG with new names (`results.svg`, `BoxPR_curve.svg`, `BoxP_curve.svg`, `BoxR_curve.svg`, `BoxF1_curve.svg`, `confusion_matrix*.svg`) instead of the §4.6 `.png` names. Request: pin `ultralytics>=8.3.0,<8.4` so Colab (B2) produces the §4.6 files, or approve §4.6 accepting the 8.4 names (B4 `collect_training_artifacts.py` would then rasterize/rename) | open
-2026-12-18 21:00 | from Dev D → Dev C | Contract change (approved by Dev D): §4.3 `annotate()` label is now `"<class> 0.87 · Orange 62%"` (`·` instead of `|`), with yellow boxes and the toolbar from the Figma (ai/CLAUDE.md §1.2, C3). C6 screens: Camera, Upload, Learn, still optional | open
-2026-12-18 20:05 | from Dev B → Dev D | CI bug: `ai-attribution` push run fails after a rebase + force-push (which §7 requires) because `BEFORE..SHA` names a commit no longer in history (`fatal: Invalid revision range`, run 50290728607). The pull_request run passed. Suggest in `ci.yml`: if `git cat-file -e "$BEFORE^{commit}"` fails, fall back to `origin/main..$SHA` | open

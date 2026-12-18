@@ -16,7 +16,7 @@ When the user says **"I'm Dev X, proceed with Step N"**:
 1. **Identify the developer and step.** Look up Step X-N in §5. If it doesn't exist, say so and list the valid steps.
 2. **Branch.** Switch to (or create) that dev's branch (§7): `git fetch origin && git switch dev-x/<stream> || git switch -c dev-x/<stream> origin/main`, then `git rebase origin/main`.
 3. **Check prerequisites.** Check every "Requires" item for the step (§6). If one is missing, **STOP**. Report what blocks the step and which dev/step produces it. Use a fallback only where the step names one (e.g., C3 may use `yolov8s.pt` before `weights/best.pt` exists).
-4. **Stay in your lane.** Create or edit **only** the files the step lists, and only inside that dev's ownership (§2). If the step needs a change to another dev's file or to a shared contract (§4), append a request to `docs/HANDOFF.md` and do not edit that file.
+4. **Stay in your lane.** Create or edit **only** the files the step lists, and only inside that dev's ownership (§2). If the step needs a change to another dev's file or to a shared contract (§4), append a request to the bottom of your own handoff file `docs/handoff/<X>.md` and do not edit that file.
 5. **Never edit the frozen midterm baseline:** `color.py`, `web.py`, `requirements.txt`, `requirements-render.txt`, and any midterm `templates/`/`static/`. They stay as the "before" in every before/after comparison.
 6. **Run the step's commands.** GPU-only commands (training, full validation) and commands that need the webcam or a Roboflow login run in Colab or on the dev's laptop, not in this terminal. For those, write the exact notebook cell or command, tell the user to run it, and check the produced artifacts once they are synced back (committed, or copied into `results/`).
 7. **Check the Definition of Done** item by item and report each one as ✅ or ❌ with evidence: a file path, command output or metric value.
@@ -90,15 +90,15 @@ These are the "additional work and improvements" Option 1 requires: the dataset,
 
 | Dev | Owns (create/edit freely) | Must NOT touch | Hands off |
 |---|---|---|---|
-| **Dev A: Dataset** | `scripts/download_dataset.py`, `scripts/build_coco_subset.py`, `scripts/fix_data_yaml.py`, `scripts/dataset_stats.py`, `scripts/visualize_labels.py`, `notebooks/01_dataset_colab.ipynb`, `data/` (all), `datasets/` (local, gitignored), `results/dataset/`, `docs/sections/01_dataset.md`, `docs/video/segment_A_dataset.md` | `train.py`, `evaluate.py`, `inference.py`, `colorid/`, `weights/`, other `results/*`, other docs sections, CI, README, frozen midterm files | YOLOv8 export at `datasets/colorid-objects-v1/` (shared via Drive zip or Roboflow API), `data/data.yaml`, `data/DATASET_CARD.md`, class list → B and C |
-| **Dev B: Training** | `train.py`, `evaluate.py`, `scripts/plot_training_curves.py`, `scripts/collect_training_artifacts.py`, `notebooks/02_train_colab.ipynb`, `weights/best.pt`, `results/training/`, `results/metrics/`, `docs/sections/02_training.md`, `docs/video/segment_B_training.md` | `data/`, `datasets/` (read-only), `colorid/`, `inference.py`, `test_media/`, other docs sections, CI, README | `weights/best.pt`, `results/metrics/metrics_{val,test}.json` → C and D |
-| **Dev C: Inference + Color + Testing** | `colorid/` (all), `inference.py`, `scripts/color_regression.py`, `scripts/check_unseen_disjoint.py`, `scripts/score_unseen.py`, `notebooks/03_inference_colab.ipynb`, `test_media/`, `results/color/`, `results/unseen/`, `tests/test_color_pipeline.py`, `tests/test_inference_smoke.py`, `docs/sections/03_testing.md`, `docs/video/segment_C_testing.md`, optional `web_final.py` + `templates_final/` | `data/`, `train.py`, `evaluate.py`, `weights/` (read-only), frozen midterm files (read/import only), CI, README | `results/unseen/summary.json`, annotated outputs, failure gallery, limitations → D |
-| **Dev D: Integration, Docs, Video, Repo** | `ai/` (all: `CLAUDE.md`, `PROMPTS.md`, `AI_NOTES.md`), root `CLAUDE.md` import stub, `README.md`, `.gitignore`, `.gitattributes`, `.githooks/`, `ruff.toml`, `requirements-final.txt`, `.github/` (all), `scripts/verify_contracts.py`, `tests/test_contracts.py`, `tests/test_ai_attribution.py`, `docs/FINAL_DOCUMENTATION.md` (+ `.pdf`/`.docx`), `docs/RUBRIC_SELF_CHECK.md`, `docs/video/STORYBOARD.md`, `docs/video/SCRIPT.md`, `docs/assets/`, and creation of the `docs/PROGRESS.md` / `docs/HANDOFF.md` templates | Any other dev's code, data or results (read-only; D **copies/quotes** them into the final doc) | Merged `main`, final documentation, video script, YouTube link, tag `v2.0-final` |
+| **Dev A: Dataset** | `docs/handoff/A.md` (append-only), `scripts/download_dataset.py`, `scripts/build_coco_subset.py`, `scripts/fix_data_yaml.py`, `scripts/dataset_stats.py`, `scripts/visualize_labels.py`, `notebooks/01_dataset_colab.ipynb`, `data/` (all), `datasets/` (local, gitignored), `results/dataset/`, `docs/sections/01_dataset.md`, `docs/video/segment_A_dataset.md` | `train.py`, `evaluate.py`, `inference.py`, `colorid/`, `weights/`, other `results/*`, other docs sections, CI, README, frozen midterm files | YOLOv8 export at `datasets/colorid-objects-v1/` (shared via Drive zip or Roboflow API), `data/data.yaml`, `data/DATASET_CARD.md`, class list → B and C |
+| **Dev B: Training** | `docs/handoff/B.md` (append-only), `train.py`, `evaluate.py`, `scripts/plot_training_curves.py`, `scripts/collect_training_artifacts.py`, `notebooks/02_train_colab.ipynb`, `weights/best.pt`, `results/training/`, `results/metrics/`, `docs/sections/02_training.md`, `docs/video/segment_B_training.md` | `data/`, `datasets/` (read-only), `colorid/`, `inference.py`, `test_media/`, other docs sections, CI, README | `weights/best.pt`, `results/metrics/metrics_{val,test}.json` → C and D |
+| **Dev C: Inference + Color + Testing** | `docs/handoff/C.md` (append-only), `colorid/` (all), `inference.py`, `scripts/color_regression.py`, `scripts/check_unseen_disjoint.py`, `scripts/score_unseen.py`, `notebooks/03_inference_colab.ipynb`, `test_media/`, `results/color/`, `results/unseen/`, `tests/test_color_pipeline.py`, `tests/test_inference_smoke.py`, `docs/sections/03_testing.md`, `docs/video/segment_C_testing.md`, optional `web_final.py` + `templates_final/` | `data/`, `train.py`, `evaluate.py`, `weights/` (read-only), frozen midterm files (read/import only), CI, README | `results/unseen/summary.json`, annotated outputs, failure gallery, limitations → D |
+| **Dev D: Integration, Docs, Video, Repo** | `ai/` (all: `CLAUDE.md`, `PROMPTS.md`, `AI_NOTES.md`), root `CLAUDE.md` import stub, `README.md`, `.gitignore`, `.gitattributes`, `.githooks/`, `ruff.toml`, `requirements-final.txt`, `.github/` (all), `scripts/verify_contracts.py`, `tests/test_contracts.py`, `tests/test_ai_attribution.py`, `docs/FINAL_DOCUMENTATION.md` (+ `.pdf`/`.docx`), `docs/RUBRIC_SELF_CHECK.md`, `docs/video/STORYBOARD.md`, `docs/video/SCRIPT.md`, `docs/assets/`, `docs/handoff/D.md` (append-only), `docs/HANDOFF.md` (index + risk register), and creation of the `docs/PROGRESS.md` and `docs/handoff/` templates | Any other dev's code, data or results (read-only; D **copies/quotes** them into the final doc) | Merged `main`, final documentation, video script, YouTube link, tag `v2.0-final` |
 
 Shared files:
 - `docs/PROGRESS.md`: each dev edits **only their own rows**.
-- `docs/HANDOFF.md`: **append-only**. Each entry: `YYYY-MM-DD HH:MM | from Dev X → Dev Y | request | status`.
-- `requirements-final.txt`: owned by Dev D. Other devs request dependencies through `HANDOFF.md`.
+- **Handoff log, one file per dev:** `docs/handoff/A.md`, `B.md`, `C.md`, `D.md`. Each dev edits **only their own file**, and only by **appending a line at the bottom**; never edit, reorder or delete an existing line. Each entry: `YYYY-MM-DD HH:MM | from Dev X → Dev Y | request | status`, where X is the file's letter. To reply or change a status, the answering dev appends to *their own* file a line whose request starts `re: <date time> Dev <X>`; the latest reply gives the status. `docs/HANDOFF.md` is only the index (links, rules, risk register) and holds no entries; only Dev D edits it. Because no two devs write to the same handoff file, it cannot cause rebase conflicts. `verify_contracts.py` checks the format, the sender letter, time order and append-only (vs `origin/main`).
+- `requirements-final.txt`: owned by Dev D. Other devs request dependencies through their own `docs/handoff/<X>.md`.
 
 ---
 
@@ -177,7 +177,12 @@ color-identifier-cv/
 │   └── test_contracts.py              [D]
 ├── docs/
 │   ├── PROGRESS.md                    [shared: own rows only]
-│   ├── HANDOFF.md                     [shared: append-only]
+│   ├── HANDOFF.md                     [D]  index: links, rules, risk register (no entries)
+│   ├── handoff/                       one append-only file per dev
+│   │   ├── A.md                       [A]
+│   │   ├── B.md                       [B]
+│   │   ├── C.md                       [C]
+│   │   └── D.md                       [D]
 │   ├── sections/
 │   │   ├── 01_dataset.md              [A]
 │   │   ├── 02_training.md             [B]
@@ -199,7 +204,7 @@ color-identifier-cv/
 
 ---
 
-## 4. Shared Contracts / Interfaces (do NOT change without a HANDOFF entry approved by Dev D)
+## 4. Shared Contracts / Interfaces (do NOT change without a handoff entry (`docs/handoff/<X>.md`) approved by Dev D)
 
 ### 4.1 Dataset
 - Roboflow project/version name: `colorid-objects`, **version 1** → local folder `datasets/colorid-objects-v1/`.
@@ -336,7 +341,7 @@ python scripts/build_coco_subset.py --classes bottle cup book "cell phone" backp
 python scripts/download_dataset.py --workspace <ws> --project colorid-objects --version 1 --format yolov8 --out datasets/colorid-objects-v1
 python scripts/fix_data_yaml.py --dataset datasets/colorid-objects-v1   # writes absolute path:, also writes data/data.yaml with path: .
 ```
-- **DoD:** ☐ `datasets/colorid-objects-v1/{train,valid,test}/{images,labels}` exist ☐ data.yaml has the correct `nc`/`names` ☐ total images within 300–5,000 ☐ preprocessing and augmentation table written with a reason per row ☐ Roboflow version screenshots saved ☐ dataset zip on the team Drive, link in HANDOFF.md
+- **DoD:** ☐ `datasets/colorid-objects-v1/{train,valid,test}/{images,labels}` exist ☐ data.yaml has the correct `nc`/`names` ☐ total images within 300–5,000 ☐ preprocessing and augmentation table written with a reason per row ☐ Roboflow version screenshots saved ☐ dataset zip on the team Drive, link in `docs/handoff/A.md`
 - **Feeds into:** A3, A4, **B2 (hard blocker)**, C4 (disjointness check)
 - **Rubric:** Instr #3 (20 pts core), Instr #4 (download/export)
 
@@ -647,7 +652,8 @@ Critical path: **D1 → A1 → A2 → B2 → C5 → D3 → D4 → D5.** Any slip
 - `main` is always runnable, and only Dev D merges into it.
 - Branches: `dev-a/dataset`, `dev-b/training`, `dev-c/inference`, `dev-d/docs`. Rebase on `origin/main` before each push. Open one PR per completed step or pair of steps (small PRs).
 - **Merge order:** D1 → (A1, A2) → C1/C2 → B1/B2 (with `weights/best.pt`) → A3–A5 → B3–B5 → C3–C5 → C6 → D3 → D4 → D5.
-- Conflicts: only shared files can conflict (`PROGRESS.md` rows, `HANDOFF.md` appends). Resolve by keeping both sides.
+- Conflicts: only `PROGRESS.md` rows can still conflict; resolve by keeping both sides. Handoff entries cannot conflict, because each dev appends only to their own `docs/handoff/<X>.md`.
+- One-time migration (the split of `docs/HANDOFF.md`): if your branch still appended to the old `docs/HANDOFF.md`, take `main`'s version of that file during the rebase (`git checkout --ours docs/HANDOFF.md` while rebasing), then check your entries are in `docs/handoff/<X>.md` and append any that are missing.
 - Commit message: `[Dev X][Step N] <imperative summary>`.
 - **PR checklist** (`.github/pull_request_template.md`):
   - [ ] Step ID(s): …
@@ -729,6 +735,6 @@ rubric check                             # map current evidence to §9, estimate
 explain Step <X-N>                       # show the step spec without executing it
 I'm Dev <X>, prepare PR for Step <N>     # fill the PR template from the diff (opens PR only if told to)
 I'm Dev <X>, sync with main              # fetch + rebase own branch on origin/main
-I'm Dev <X>, request contract change: <description>   # append to docs/HANDOFF.md; edits nothing else
+I'm Dev <X>, request contract change: <description>   # append to docs/handoff/<X>.md; edits nothing else
 time check                               # remaining time to Dec 20, 2026, 11:59 PM vs the critical path
 ```

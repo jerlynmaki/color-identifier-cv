@@ -64,3 +64,59 @@ def test_stub_marker_is_warn(tmp_path: Path) -> None:
     (tmp_path / "train.py").write_text(f'"""{vc.STUB_MARKER}"""\n')
     rep = vc.run(["B"], root=tmp_path)
     assert ("WARN", "B", "train.py", "scaffold stub, not implemented yet") in rep.rows
+
+
+def _entry(when: str, sender: str, to: str = "D") -> str:
+    return f"{when} | from Dev {sender} → Dev {to} | some request | open"
+
+
+def test_handoff_every_stream_has_own_file() -> None:
+    for s in "ABCD":
+        assert vc.handoff_file(s) in vc.STREAM_FILES[s]
+        assert (ROOT / vc.handoff_file(s)).is_file()
+
+
+def test_handoff_entry_validation(tmp_path: Path) -> None:
+    p = tmp_path / "B.md"
+    p.write_text("# Handoff log\n\n" + _entry("2026-12-18 19:45", "B") + "\n" + _entry("2026-12-18 20:05", "B") + "\n",
+                 encoding="utf-8")
+    assert vc.validate_handoff(p, "B") == []
+    p.write_text(_entry("2026-12-18 20:05", "B") + "\n" + _entry("2026-12-18 19:45", "B") + "\n"
+                 + _entry("2026-12-18 21:00", "A") + "\n2026-12-18 22:00 | missing fields\n", encoding="utf-8")
+    errs = vc.validate_handoff(p, "B")
+    assert any("earlier" in e for e in errs)
+    assert any("docs/handoff/A.md" in e for e in errs)
+    assert any("not 'YYYY" in e for e in errs)
+
+
+def test_handoff_index_holds_no_entries(tmp_path: Path) -> None:
+    p = tmp_path / "HANDOFF.md"
+    p.write_text("# Handoff log (index)\n\nFormat: `YYYY-MM-DD HH:MM | from Dev X → Dev Y | request | status`\n",
+                 encoding="utf-8")
+    assert vc.validate_handoff_index(p) == []
+    p.write_text(_entry("2026-12-18 19:45", "B") + "\n", encoding="utf-8")
+    assert vc.validate_handoff_index(p)
+
+
+def test_handoff_append_only(tmp_path: Path) -> None:
+    import subprocess
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", "-C", str(tmp_path), *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    git("config", "core.hooksPath", "/dev/null")
+    rel = "docs/handoff/C.md"
+    f = tmp_path / rel
+    f.parent.mkdir(parents=True)
+    first = _entry("2026-12-18 23:00", "C") + "\n"
+    f.write_text(first, encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    f.write_text(first + _entry("2026-12-19 08:00", "C") + "\n", encoding="utf-8")
+    assert vc.check_append_only(tmp_path, rel, base_ref="HEAD") == []
+    f.write_text(_entry("2026-12-18 23:00", "C").replace("open", "done") + "\n", encoding="utf-8")
+    assert vc.check_append_only(tmp_path, rel, base_ref="HEAD")
+    assert vc.check_append_only(tmp_path, rel, base_ref="no-such-ref") == []
