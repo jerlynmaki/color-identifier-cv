@@ -12,7 +12,8 @@ Detailed narration lives in `docs/video/segment_{A,B,C}_*.md` (A5, B5, C5) and i
 | 1:30–6:00 | 4:30 | Dataset: version, Roboflow, YOLOv8 export, folder tree, data.yaml, samples | A | Instr #3 (20), Instr #4 (20) |
 | 6:00–11:00 | 5:00 | Training: variant choice, train command, fast-forwarded training, metrics, graphs | B | Instr #5–#6 (30) |
 | 11:00–17:30 | 6:30 | Testing: inference.py, unseen images/videos, confidences, failures, live webcam, before/after color fixes | C | Instr #7 (30); Option 1 improvements |
-| 17:30–19:00 | 1:30 | Limitations, conclusion | C/D | Instr #7 limitations; wrap-up |
+| 17:30–18:00 | 0:30 | UI redesign: midterm UI vs the Figma camera-first UI | D | Option 1 improvements |
+| 18:00–19:00 | 1:00 | Limitations, conclusion | C/D | Instr #7 limitations; wrap-up |
 | 19:00–19:30 | 0:30 | Buffer | — | — |
 | **Total** | **19:30** | | | |
 
@@ -54,11 +55,17 @@ Detailed narration lives in `docs/video/segment_{A,B,C}_*.md` (A5, B5, C5) and i
 | 15:15–16:30 | Live webcam demo (`--source 0 --show --track`) | Real-time behavior, FPS |
 | 16:30–17:30 | `before_after.png`, `regression.csv` | Midterm failures fixed or not; v2 accuracy vs 83% |
 
-### 17:30–19:00 Limitations and conclusion (Dev C / Dev D)
+### 17:30–18:00 UI redesign (Dev D)
 | Time | Screen | Talking points |
 |---|---|---|
-| 17:30–18:30 | Limitations slide | Closed class set, illumination, transparent/reflective objects, no colorimeter |
-| 18:30–19:00 | Closing slide: repo link, members | Summary of improvements; thanks |
+| 17:30–17:45 | Midterm `color.py` window next to the Figma frames ([Figma](https://www.figma.com/design/s6fJHJ3O55y6w5MWbHoCBo/Color-Identifier-v2-%E2%80%93-Camera-First-UI?node-id=0-1&t=rjSD9d3peG4xuLx6-1)) | Sampling Zone vs camera-first design |
+| 17:45–18:00 | Live `inference.py` overlay (yellow boxes, `box 0.91 · Orange 62%` labels, toolbar); C6 screens if built | What changed for a colorblind user |
+
+### 18:00–19:00 Limitations and conclusion (Dev C / Dev D)
+| Time | Screen | Talking points |
+|---|---|---|
+| 18:00–18:40 | Limitations slide | Closed class set, illumination, transparent/reflective objects, no colorimeter |
+| 18:40–19:00 | Closing slide: repo link, members | Summary of improvements; thanks |
 
 ## Recording notes
 - Record at 1080p; enlarge terminal and notebook fonts so console tables are readable.

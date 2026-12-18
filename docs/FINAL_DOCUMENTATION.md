@@ -67,6 +67,23 @@ the manual Sampling Zone and the background subtraction, and runs an improved co
 
 **Before/after figure:** `results/color/before_after.png` _FILL (D3): copy to docs/assets/ and caption_
 
+### 3.1 UI redesign
+
+<!-- Owner Dev D. FILL (D3): screenshots go in docs/assets/; describe only what inference.py (C3) and web_final.py (C6, optional) actually ship. -->
+
+**Design reference:** [Color Identifier v2 – Camera-First UI (Figma)](https://www.figma.com/design/s6fJHJ3O55y6w5MWbHoCBo/Color-Identifier-v2-%E2%80%93-Camera-First-UI?node-id=0-1&t=rjSD9d3peG4xuLx6-1)
+
+| | Midterm UI (v1) | v2 UI (Figma, camera-first) |
+|---|---|---|
+| Where the object goes | User holds it inside a fixed, centered Sampling Zone | Anywhere in view; YOLOv8 finds it |
+| Overlay | Zone rectangle, dominant label, side panel | Yellow box per object, label `<class> <conf> · <Family> <pct>%` (e.g., `box 0.91 · Orange 62%`), HEX swatch, toolbar |
+| Objects per frame | One | Several, each with its own label |
+| Web demo | Midterm Flask app on Render | Optional `web_final.py`: Camera, Upload, Learn screens (C6) |
+
+_FILL (D3): before/after screenshots: midterm `color.py` window vs a v2 frame from `results/unseen/annotated/`, plus 1–2 Figma frames (export to `docs/assets/figma_*.png`)._
+
+_FILL (D3): 2–3 sentences on what changed for a colorblind user (no aiming at a zone, a readable color name and share next to every object, stable names thanks to per-object smoothing)._
+
 ## 4. Dataset (Part 1)
 
 <!-- FILL (D3) from docs/sections/01_dataset.md (Dev A, Step A5). Keep these sub-headings. -->
