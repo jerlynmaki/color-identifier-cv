@@ -30,10 +30,10 @@ PANELS: list[tuple[str, str, list[tuple[str, str, str]], bool]] = [
     ("Classification loss", "Loss", [("train/cls_loss", "Train", BLUE), ("val/cls_loss", "Validation", ORANGE)], False),
     ("DFL loss (box edges)", "Loss", [("train/dfl_loss", "Train", BLUE), ("val/dfl_loss", "Validation", ORANGE)],
      False),
-    ("Precision", "Precision", [("metrics/precision(B)", "Validation precision", BLUE)], True),
-    ("Recall", "Recall", [("metrics/recall(B)", "Validation recall", BLUE)], True),
-    ("Mean average precision", "mAP",
-     [("metrics/mAP50(B)", "Validation mAP50", BLUE), ("metrics/mAP50-95(B)", "Validation mAP50-95", ORANGE)], True),
+    ("Precision (validation)", "Precision", [("metrics/precision(B)", "Precision", BLUE)], True),
+    ("Recall (validation)", "Recall", [("metrics/recall(B)", "Recall", BLUE)], True),
+    ("Mean average precision (validation)", "mAP",
+     [("metrics/mAP50(B)", "mAP50", BLUE), ("metrics/mAP50-95(B)", "mAP50-95", ORANGE)], True),
 ]
 
 
@@ -66,17 +66,20 @@ def plot(df: pd.DataFrame, best: int, out: Path, title: str) -> None:
             at_best = df.loc[df["epoch"] == best, col]
             ax.plot([best], at_best, "o", ms=8, color=color, mec="white", mew=2, zorder=4)
             if unit:  # one selective label: the value at the best epoch
-                ax.annotate(f"{at_best.iloc[0]:.2f}", (best, at_best.iloc[0]), xytext=(0, 9),
-                            textcoords="offset points", ha="center", color=INK, fontsize=10, fontweight="bold")
+                ax.annotate(f"{at_best.iloc[0]:.2f}", (best, at_best.iloc[0]), xytext=(9, 7),
+                            textcoords="offset points", ha="left", color=INK, fontsize=10, fontweight="bold",
+                            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1}, zorder=5)
         ax.axvline(best, color=MUTED, lw=1.5, ls=(0, (6, 4)), zorder=2, label=f"Best epoch ({best})")
-        ax.set_title(name, loc="left", fontsize=12, fontweight="bold", color=INK)
+        ax.set_title(name, loc="left", fontsize=12, fontweight="bold", color=INK, pad=24)
         ax.set_xlabel("Epoch")
         ax.set_ylabel(ylabel)
         if unit:
             ax.set_ylim(0, 1)
         ax.grid(axis="y", color=GRID, lw=1, zorder=0)
         ax.spines[["top", "right"]].set_visible(False)
-        ax.legend(frameon=False, loc="lower right" if unit else "upper right", labelcolor=MUTED)
+        # above the plot area, so it can never cover a line
+        ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncols=3, labelcolor=MUTED,
+                  fontsize=9, columnspacing=1.2, handlelength=1.8)
     fig.suptitle(title, x=0.01, ha="left", fontsize=15, fontweight="bold", color=INK)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=150, facecolor="white")
