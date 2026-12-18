@@ -76,3 +76,71 @@ Purple 04,Purple,128,40,160,#8028A0,midterm color.py PALETTE
 Purple 05,Purple,100,70,140,#64468C,midterm color.py PALETTE
 Purple 06,Purple,75,0,130,#4B0082,midterm color.py PALETTE
 Purple 07,Purple,60,30,90,#3C1E5A,midterm color.py PALETTE
+Red,Red,255,0,0,#FF0000,CSS Color Module Level 4 named color
+Crimson,Red,220,20,60,#DC143C,CSS Color Module Level 4 named color
+Fire Brick,Red,178,34,34,#B22222,CSS Color Module Level 4 named color
+Dark Red,Red,139,0,0,#8B0000,CSS Color Module Level 4 named color
+Maroon,Red,128,0,0,#800000,CSS Color Module Level 4 named color
+Indian Red,Red,205,92,92,#CD5C5C,CSS Color Module Level 4 named color
+Tomato,Red,255,99,71,#FF6347,CSS Color Module Level 4 named color
+Orange,Orange,255,165,0,#FFA500,CSS Color Module Level 4 named color
+Dark Orange,Orange,255,140,0,#FF8C00,CSS Color Module Level 4 named color
+Coral,Orange,255,127,80,#FF7F50,CSS Color Module Level 4 named color
+Yellow,Yellow,255,255,0,#FFFF00,CSS Color Module Level 4 named color
+Gold,Yellow,255,215,0,#FFD700,CSS Color Module Level 4 named color
+Khaki,Yellow,240,230,140,#F0E68C,CSS Color Module Level 4 named color
+Dark Khaki,Yellow,189,183,107,#BDB76B,CSS Color Module Level 4 named color
+Goldenrod,Yellow,218,165,32,#DAA520,CSS Color Module Level 4 named color
+Dark Goldenrod,Yellow,184,134,11,#B8860B,CSS Color Module Level 4 named color
+Saddle Brown,Brown,139,69,19,#8B4513,CSS Color Module Level 4 named color
+Sienna,Brown,160,82,45,#A0522D,CSS Color Module Level 4 named color
+Beige,Beige,245,245,220,#F5F5DC,CSS Color Module Level 4 named color
+Wheat,Beige,245,222,179,#F5DEB3,CSS Color Module Level 4 named color
+Tan,Beige,210,180,140,#D2B48C,CSS Color Module Level 4 named color
+Burlywood,Beige,222,184,135,#DEB887,CSS Color Module Level 4 named color
+Bisque,Beige,255,228,196,#FFE4C4,CSS Color Module Level 4 named color
+Pink,Pink,255,192,203,#FFC0CB,CSS Color Module Level 4 named color
+Light Pink,Pink,255,182,193,#FFB6C1,CSS Color Module Level 4 named color
+Hot Pink,Pink,255,105,180,#FF69B4,CSS Color Module Level 4 named color
+Deep Pink,Pink,255,20,147,#FF1493,CSS Color Module Level 4 named color
+Pale Violet Red,Pink,219,112,147,#DB7093,CSS Color Module Level 4 named color
+Green,Green,0,128,0,#008000,CSS Color Module Level 4 named color
+Lime,Green,0,255,0,#00FF00,CSS Color Module Level 4 named color
+Forest Green,Green,34,139,34,#228B22,CSS Color Module Level 4 named color
+Sea Green,Green,46,139,87,#2E8B57,CSS Color Module Level 4 named color
+Lime Green,Green,50,205,50,#32CD32,CSS Color Module Level 4 named color
+Dark Green,Green,0,100,0,#006400,CSS Color Module Level 4 named color
+Medium Sea Green,Green,60,179,113,#3CB371,CSS Color Module Level 4 named color
+Yellow Green,Green,154,205,50,#9ACD32,CSS Color Module Level 4 named color
+Teal,Cyan,0,128,128,#008080,CSS Color Module Level 4 named color
+Dark Cyan,Cyan,0,139,139,#008B8B,CSS Color Module Level 4 named color
+Turquoise,Cyan,64,224,208,#40E0D0,CSS Color Module Level 4 named color
+Light Sea Green,Cyan,32,178,170,#20B2AA,CSS Color Module Level 4 named color
+Dark Turquoise,Cyan,0,206,209,#00CED1,CSS Color Module Level 4 named color
+Aqua,Cyan,0,255,255,#00FFFF,CSS Color Module Level 4 named color
+Cadet Blue,Cyan,95,158,160,#5F9EA0,CSS Color Module Level 4 named color
+Blue,Blue,0,0,255,#0000FF,CSS Color Module Level 4 named color
+Navy,Blue,0,0,128,#000080,CSS Color Module Level 4 named color
+Midnight Blue,Blue,25,25,112,#191970,CSS Color Module Level 4 named color
+Dark Blue,Blue,0,0,139,#00008B,CSS Color Module Level 4 named color
+Medium Blue,Blue,0,0,205,#0000CD,CSS Color Module Level 4 named color
+Royal Blue,Blue,65,105,225,#4169E1,CSS Color Module Level 4 named color
+Steel Blue,Blue,70,130,180,#4682B4,CSS Color Module Level 4 named color
+Dodger Blue,Blue,30,144,255,#1E90FF,CSS Color Module Level 4 named color
+Cornflower Blue,Blue,100,149,237,#6495ED,CSS Color Module Level 4 named color
+Sky Blue,Blue,135,206,235,#87CEEB,CSS Color Module Level 4 named color
+Purple,Purple,128,0,128,#800080,CSS Color Module Level 4 named color
+Dark Magenta,Purple,139,0,139,#8B008B,CSS Color Module Level 4 named color
+Dark Orchid,Purple,153,50,204,#9932CC,CSS Color Module Level 4 named color
+Medium Purple,Purple,147,112,219,#9370DB,CSS Color Module Level 4 named color
+Rebecca Purple,Purple,102,51,153,#663399,CSS Color Module Level 4 named color
+Plum,Purple,221,160,221,#DDA0DD,CSS Color Module Level 4 named color
+Orchid,Purple,218,112,214,#DA70D6,CSS Color Module Level 4 named color
+Magenta,Purple,255,0,255,#FF00FF,CSS Color Module Level 4 named color
+Dim Gray,Gray,105,105,105,#696969,CSS Color Module Level 4 named color
+Dark Gray,Gray,169,169,169,#A9A9A9,CSS Color Module Level 4 named color
+Silver,Gray,192,192,192,#C0C0C0,CSS Color Module Level 4 named color
+Slate Gray,Gray,112,128,144,#708090,CSS Color Module Level 4 named color
+Gainsboro,White,220,220,220,#DCDCDC,CSS Color Module Level 4 named color
+White Smoke,White,245,245,245,#F5F5F5,CSS Color Module Level 4 named color
+Black,Black,0,0,0,#000000,CSS Color Module Level 4 named color
