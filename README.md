@@ -17,9 +17,10 @@ RGB, HEX). The midterm app (`color.py`, `web.py`) is kept unchanged as the basel
 
 | Member | Role |
 |---|---|
-| Jerlyn T. Makiling | _TBD_ |
-| Krischelle Ann M. Mernilo | _TBD_ |
-| Lhyzl Jhyn Dooma | _TBD_ |
+| Lhyzl Jhyn Dooma | Dev A – Dataset |
+| Zym Makinano | Dev B – Training |
+| Jerlyn T. Makiling | Dev C – Inference, color pipeline, testing |
+| Krischelle Ann M. Mernilo | Dev D – Integration, docs, video |
 
 ## Quick start (v2)
 

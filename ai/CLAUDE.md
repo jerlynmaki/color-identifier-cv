@@ -2,8 +2,8 @@
 
 > Project: **Real-Time Object Color Identifier for Colorblind Individuals → v2: YOLOv8 Object Detection + Color Identification**
 > Repo: https://github.com/jerlynmaki/color-identifier-cv · Midterm web demo: https://color-identifier-cv.onrender.com/
-> Group: Jerlyn T. Makiling, Krischelle Ann M. Mernilo, Lhyzl Jhyn Dooma (+ 4th member if any)
-> Dev A = [name] · Dev B = [name] · Dev C = [name] · Dev D = [name]
+> Group: Jerlyn T. Makiling, Krischelle Ann M. Mernilo, Lhyzl Jhyn Dooma, Zym Makinano
+> Dev A = Lhyzl Jhyn Dooma · Dev B = Zym Makinano · Dev C = Jerlyn T. Makiling · Dev D = Krischelle Ann M. Mernilo
 > Platform: [Google Colab (T4 GPU) / local GPU]: training runs there; everything else runs anywhere
 > **Deadline: December 20, 2026, 11:59 PM** (YouTube link goes in the class Google Sheet)
 

@@ -21,7 +21,7 @@ Each dev edits **only their own rows** (ai/CLAUDE.md §2). Status: `todo` | `in 
 | C5 | Dev C | Unseen testing + error analysis + limitations | todo | | |
 | C6 | Dev C | (Optional) v2 web demo | todo | | |
 | D1 | Dev D | Repo scaffold, ai/ folder, AI-free commit checks, CI, contracts, branches | done | 2026-12-18 | Scaffold + ai/ + commit-msg hook + CI on `dev-d/docs`; merge to main pending |
-| D2 | Dev D | Documentation skeleton + video storyboard | todo | | |
+| D2 | Dev D | Documentation skeleton + video storyboard | done | 2026-12-18 | Skeleton (10 sections, sources named), storyboard 19:30, members + roles filled |
 | D3 | Dev D | Merge streams + assemble final documentation | todo | | |
 | D4 | Dev D | Full video script + recording/upload checklist | todo | | |
 | D5 | Dev D | Rubric self-check + release | todo | | |
