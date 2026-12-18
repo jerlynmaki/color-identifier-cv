@@ -1,0 +1,27 @@
+# Progress
+
+Each dev edits **only their own rows** (ai/CLAUDE.md §2). Status: `todo` | `in progress` | `blocked` | `done`.
+
+| Step | Owner | Title | Status | Date | Notes |
+|---|---|---|---|---|---|
+| A1 | Dev A | Dataset selection + license check | todo | | |
+| A2 | Dev A | Dataset version (preprocess + augment) + YOLOv8 export | todo | | |
+| A3 | Dev A | Structure exploration + dataset statistics | todo | | |
+| A4 | Dev A | Representative images + annotations | todo | | |
+| A5 | Dev A | Dataset doc section + video segment A | todo | | |
+| B1 | Dev B | Variant selection + train.py + smoke test | todo | | |
+| B2 | Dev B | Full training run (Colab GPU) | todo | | |
+| B3 | Dev B | Validation + metrics export | todo | | |
+| B4 | Dev B | Training graphs (labeled) | todo | | |
+| B5 | Dev B | Training doc section + video segment B | todo | | |
+| C1 | Dev C | Refactor midterm pipeline into colorid/ | todo | | |
+| C2 | Dev C | Color fixes for midterm failures + regression | todo | | |
+| C3 | Dev C | inference.py: YOLOv8 + color | todo | | |
+| C4 | Dev C | Unseen test set + disjointness check | todo | | |
+| C5 | Dev C | Unseen testing + error analysis + limitations | todo | | |
+| C6 | Dev C | (Optional) v2 web demo | todo | | |
+| D1 | Dev D | Repo scaffold, ai/ folder, AI-free commit checks, CI, contracts, branches | done | 2026-12-18 | Scaffold + ai/ + commit-msg hook + CI on `dev-d/docs`; merge to main pending |
+| D2 | Dev D | Documentation skeleton + video storyboard | todo | | |
+| D3 | Dev D | Merge streams + assemble final documentation | todo | | |
+| D4 | Dev D | Full video script + recording/upload checklist | todo | | |
+| D5 | Dev D | Rubric self-check + release | todo | | |

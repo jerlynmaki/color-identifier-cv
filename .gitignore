@@ -7,3 +7,21 @@ venv/
 .DS_Store
 # keep curated report screenshots, ignore raw captures from live testing
 screenshots/capture_*.png
+
+# --- v2 final project ---
+# datasets and Ultralytics runs are never committed (ai/CLAUDE.md §0)
+datasets/
+runs/
+# pretrained weights download into the repo root; only weights/best.pt is committed
+/yolov8*.pt
+/yolo11*.pt
+# secrets
+.env
+.env.*
+# dev-only inference outputs
+results/unseen/_dev/
+# notebooks / test caches
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+# videos over 25 MB go to Google Drive; CI (verify_contracts --stream D) fails on any tracked file > 25 MB

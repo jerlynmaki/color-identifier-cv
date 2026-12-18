@@ -1,0 +1,18 @@
+# Handoff log
+
+**Append-only.** One line per entry: `YYYY-MM-DD HH:MM | from Dev X → Dev Y | request | status`.
+Status: `open` | `accepted` | `done` | `rejected (reason)`. Contract changes (ai/CLAUDE.md §4) need Dev D's approval here.
+
+## Risk register
+
+| # | Risk | Owner | Mitigation | Status |
+|---|---|---|---|---|
+| R1 | Option 1 + a newly added public dataset may not be accepted (midterm had no dataset) | Dev D | Confirm with the instructor before Dec 19; add the dataset to the class Google Sheet | open |
+| R2 | A2 or B2 slips and delays the critical path (D1 → A1 → A2 → B2 → C5 → D3 → D4 → D5) | Dev A, Dev B | COCO-2017 subset fallback (A1); start B2 as soon as the export lands | open |
+| R3 | Colab GPU session times out during training | Dev B | Save runs/ to Drive each epoch; `patience=50`, 40 epochs ≈ 1 h on T4 | open |
+| R4 | Unseen media overlaps the training set | Dev C | `scripts/check_unseen_disjoint.py` must pass (C4) | open |
+| R5 | AI attribution lines slip into commits or PR bodies | All | `git config core.hooksPath .githooks` once per clone; CI job `ai-attribution` | open |
+
+## Entries
+
+2026-12-18 18:30 | from Dev D → Dev A, B, C | Run `git config core.hooksPath .githooks` once in your clone; AI instructions moved to `ai/` (root `CLAUDE.md` is an import stub) | open

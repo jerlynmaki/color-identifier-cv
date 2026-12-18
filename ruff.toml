@@ -1,0 +1,7 @@
+# Lint config for v2 code. Frozen midterm files are excluded (ai/CLAUDE.md §0 rule 5).
+target-version = "py310"
+line-length = 120
+extend-exclude = ["color.py", "web.py", "templates", "datasets", "runs", "notebooks"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]

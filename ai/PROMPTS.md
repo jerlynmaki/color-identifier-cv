@@ -1,10 +1,11 @@
 # PROMPTS.md: One-Line Terminal Prompts (execution order)
 
-Paste one line at a time into Claude Code. Each line runs exactly one step under the rules in CLAUDE.md §0.
-Global order: D1 → (A1, B1, C1, D2) → A2 → (B2, A3, C2, C4) → … → D5. See CLAUDE.md §6.
+Paste one line at a time into Claude Code. Each line runs exactly one step under the rules in `ai/CLAUDE.md` §0.
+Global order: D1 → (A1, B1, C1, D2) → A2 → (B2, A3, C2, C4) → … → D5. See `ai/CLAUDE.md` §6.
+First time in a clone: `git config core.hooksPath .githooks` (blocks AI attribution lines in commits).
 
 ## Dev D (start here)
-- I'm Dev D, proceed with Step 1  # Repo scaffold, .gitignore, requirements-final.txt, CI, verify_contracts.py, branches (BLOCKS ALL)
+- I'm Dev D, proceed with Step 1  # Repo scaffold, ai/ folder, AI-free commit hook + CI check, .gitignore, requirements-final.txt, CI, verify_contracts.py, branches (BLOCKS ALL)
 - I'm Dev D, proceed with Step 2  # FINAL_DOCUMENTATION.md skeleton + 20-min video STORYBOARD.md
 - I'm Dev D, proceed with Step 3  # Merge A/B/C PRs, assemble final documentation, export PDF/DOCX (needs A5, B5, C5)
 - I'm Dev D, proceed with Step 4  # Full timed video SCRIPT.md + recording/YouTube upload checklist
