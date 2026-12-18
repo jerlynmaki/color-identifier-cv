@@ -16,4 +16,5 @@ Status: `open` | `accepted` | `done` | `rejected (reason)`. Contract changes (ai
 ## Entries
 
 2026-12-18 18:30 | from Dev D → Dev A, B, C | Run `git config core.hooksPath .githooks` once in your clone; AI instructions moved to `ai/` (root `CLAUDE.md` is an import stub) | open
+2026-12-18 19:45 | from Dev B → Dev D | `requirements-final.txt` allows ultralytics 8.4.x, which writes plots as SVG with new names (`results.svg`, `BoxPR_curve.svg`, `BoxP_curve.svg`, `BoxR_curve.svg`, `BoxF1_curve.svg`, `confusion_matrix*.svg`) instead of the §4.6 `.png` names. Request: pin `ultralytics>=8.3.0,<8.4` so Colab (B2) produces the §4.6 files, or approve §4.6 accepting the 8.4 names (B4 `collect_training_artifacts.py` would then rasterize/rename) | open
 2026-12-18 21:00 | from Dev D → Dev C | Contract change (approved by Dev D): §4.3 `annotate()` label is now `"<class> 0.87 · Orange 62%"` (`·` instead of `|`), with yellow boxes and the toolbar from the Figma (ai/CLAUDE.md §1.2, C3). C6 screens: Camera, Upload, Learn, still optional | open
