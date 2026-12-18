@@ -56,6 +56,8 @@ The midterm did **color naming only**; it had no detector and no labeled dataset
 
 These are the "additional work and improvements" Option 1 requires: the dataset, the detector, ROI-based color analysis, white-balance and palette fixes, and a quantitative before/after.
 
+**v2 UI reference (Figma):** [Color Identifier v2 – Camera-First UI](https://www.figma.com/design/s6fJHJ3O55y6w5MWbHoCBo/Color-Identifier-v2-%E2%80%93-Camera-First-UI?node-id=0-1&t=rjSD9d3peG4xuLx6-1). It is the design source for the on-screen overlay in `inference.py` (C3) and the optional web demo screens Camera, Upload and Learn (C6). The documentation and video present it in a short "UI redesign" part owned by Dev D (D2, D4).
+
 ### 1.3 Rubric point mapping (100 pts)
 | Part | Criterion | Instruction | Pts | Owner |
 |---|---|---|---|---|
@@ -272,7 +274,7 @@ class EMASmoother:
 # inference.py
 def load_model(weights: str = "weights/best.pt") -> "ultralytics.YOLO": ...
 def detect(model, frame, conf: float = 0.25, iou: float = 0.5, track: bool = False) -> list[Detection]: ...
-def annotate(frame, detections: list[Detection]) -> "np.ndarray": ...  # label: "<class> 0.87 | Orange 62%"
+def annotate(frame, detections: list[Detection]) -> "np.ndarray": ...  # label: "<class> 0.87 · Orange 62%" (Figma, see C3)
 ```
 
 ### 4.4 CLI contracts
@@ -471,7 +473,8 @@ pytest -q tests/test_color_pipeline.py
 
 #### C3: `inference.py`: YOLOv8 + color integration
 - **Goal:** One script that detects objects, runs `analyze_roi` per box, annotates the output and logs CSV/JSON, for images, folders, videos and the webcam.
-- **Behavior:** `--source 0 --show --track` gives a live webcam view where the detector replaces the Sampling Zone. Per-track `EMASmoother(α=0.25)` keeps names stable. Labels read `"<class> <conf> | <Family> <pct>%"` with a HEX swatch. There is a side panel of top-3 colors for the most confident box, and an FPS counter. It writes `predictions.csv` per §4.5. **Fallback:** use `--weights yolov8s.pt` until `weights/best.pt` exists.
+- **Behavior:** `--source 0 --show --track` gives a live webcam view where the detector replaces the Sampling Zone. Per-track `EMASmoother(α=0.25)` keeps names stable. Labels read `"<class> <conf> · <Family> <pct>%"` (e.g., `box 0.91 · Orange 62%`) with a HEX swatch. There is a side panel of top-3 colors for the most confident box, and an FPS counter.
+- **UI (Figma, §1.2):** match the Figma on-screen labels and layout: label text and placement as above, **yellow** bounding boxes, and the toolbar. Where the Figma and OpenCV drawing differ, keep the Figma's layout and colors and note the difference in `docs/sections/03_testing.md`. It writes `predictions.csv` per §4.5. **Fallback:** use `--weights yolov8s.pt` until `weights/best.pt` exists.
 - **Files:** `inference.py`, `notebooks/03_inference_colab.ipynb`, `tests/test_inference_smoke.py` (runs on a bundled sample image with `yolov8n.pt`; skips if offline)
 - **Commands:**
 ```bash
@@ -479,7 +482,7 @@ python inference.py --weights yolov8s.pt --source test_media/unseen/images --con
 python inference.py --weights weights/best.pt --source 0 --show --track                                                     # live demo (laptop)
 pytest -q tests/test_inference_smoke.py
 ```
-- **DoD:** ☐ image, folder, video and webcam modes work ☐ CSV matches the schema ☐ annotated frames readable ☐ `--help` complete ☐ a missing weights file gives a clear error message
+- **DoD:** ☐ image, folder, video and webcam modes work ☐ CSV matches the schema ☐ annotated frames readable ☐ `--help` complete ☐ a missing weights file gives a clear error message ☐ overlay matches the Figma (label format, yellow boxes, toolbar)
 - **Feeds into:** C5, D4 (live demo shot)
 - **Rubric:** Instr #7; the deliverable "inference/application code"
 
@@ -511,10 +514,10 @@ python scripts/score_unseen.py --pred results/unseen/predictions.csv --manifest 
 - **Rubric:** Instr #7 (30 pts)
 
 #### C6 (OPTIONAL, only if C5 is done by Dec 20 noon): v2 web demo
-- **Goal:** `web_final.py` (Flask, image upload → annotated result + color table) for local runs or the video. Do **not** redeploy over the midterm Render service. The free Render tier may run out of memory with torch; record that in the README instead.
+- **Goal:** `web_final.py` (Flask) for local runs or the video, built from the Figma screens (§1.2): **Camera** (live view with the C3 overlay), **Upload** (image upload → annotated result + color table) and **Learn** (how the detector and color naming work). Still optional: start only after C5 is done, and never let it delay a graded step. If time is short, Upload alone is enough. Do **not** redeploy over the midterm Render service. The free Render tier may run out of memory with torch; record that in the README instead.
 - **Files:** `web_final.py`, `templates_final/`
 - **Commands:** `python web_final.py --weights weights/best.pt --port 5000`
-- **DoD:** ☐ runs locally ☐ shown for ≤ 30 s in the video
+- **DoD:** ☐ runs locally ☐ screens follow the Figma (Camera, Upload, Learn, or the subset built) ☐ shown for ≤ 30 s in the video
 - **Feeds into:** D4
 - **Rubric:** bonus polish for Instr #7 and "improvements"
 
@@ -544,6 +547,7 @@ for b in dev-a/dataset dev-b/training dev-c/inference; do git branch $b main && 
   1. Title, course, **all members and roles**
   2. Midterm recap and Option 1 rationale
   3. Midterm → final improvements table
+     - 3.1 **UI redesign** (← D): the Figma link, before (midterm Sampling Zone UI) vs after (Figma camera-first UI) screenshots, and what changed for a colorblind user
   4. Dataset (← A)
   5. Model and training (← B)
   6. Evaluation metrics (← B)
@@ -560,10 +564,11 @@ for b in dev-a/dataset dev-b/training dev-c/inference; do git branch $b main && 
   | 1:30–6:00 | dataset version, Roboflow, YOLOv8 export, folder tree, data.yaml, samples | A |
   | 6:00–11:00 | variant choice, train command, fast-forwarded training, metrics, graphs | B |
   | 11:00–17:30 | inference.py walkthrough, unseen images/videos, confidences, failures, live webcam, before/after color fixes | C |
-  | 17:30–19:00 | limitations, conclusion | C/D |
+  | 17:30–18:00 | UI redesign: midterm UI vs the Figma camera-first UI (Figma frames + live overlay) | D |
+  | 18:00–19:00 | limitations, conclusion | C/D |
   | 19:00–19:30 | buffer | — |
 - **Commands:** none
-- **DoD:** ☐ every section has a placeholder that names its source file ☐ storyboard total ≤ 19:30 ☐ members listed (fill the `[name]` placeholders)
+- **DoD:** ☐ every section has a placeholder that names its source file ☐ storyboard total ≤ 19:30 ☐ members listed (fill the `[name]` placeholders) ☐ "UI redesign" subsection (3.1) and storyboard beat (17:30–18:00) present, owner Dev D
 - **Feeds into:** D3, D4; segment notes A5, B5, C5
 - **Rubric:** gate (Short Documentation, Video, member identification)
 
@@ -583,9 +588,9 @@ pandoc docs/FINAL_DOCUMENTATION.md -o docs/FINAL_DOCUMENTATION.pdf --resource-pa
 
 #### D4: Full video script + recording/upload checklist
 - **Goal:** Merge the segment notes into one timed script and run the recording.
-- **Files:** `docs/video/SCRIPT.md` (time code | speaker | screen | narration | rubric item hit), with an upload checklist: ≤ 20:00, YouTube **Unlisted** or Public, title "CSC 126 Final – YOLOv8 Object Color Identifier – <group>", description with the repo and dataset links, check access from a logged-out browser, paste the link into the class Google Sheet
+- **Files:** `docs/video/SCRIPT.md` (time code | speaker | screen | narration | rubric item hit), with an upload checklist: ≤ 20:00, YouTube **Unlisted** or Public, title "CSC 126 Final – YOLOv8 Object Color Identifier – <group>", description with the repo and dataset links, check access from a logged-out browser, paste the link into the class Google Sheet. The script includes the **UI redesign** beat (17:30–18:00, Dev D): Figma frames side by side with the midterm UI and the live C3 overlay.
 - **Commands:** none (humans record). Optional: `ffprobe -v error -show_entries format=duration -of csv=p=0 final.mp4` to confirm the length.
-- **DoD:** ☐ script total ≤ 19:30 ☐ every rubric row hit at a stated time code ☐ fast-forwarded parts labeled on screen ☐ upload done, link tested logged-out
+- **DoD:** ☐ script total ≤ 19:30 ☐ UI redesign beat scripted ☐ every rubric row hit at a stated time code ☐ fast-forwarded parts labeled on screen ☐ upload done, link tested logged-out
 - **Feeds into:** D5
 - **Rubric:** Video deliverable; on-screen demonstration for all 100 pts
 
