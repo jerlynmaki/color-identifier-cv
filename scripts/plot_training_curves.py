@@ -7,6 +7,11 @@ which is mAP50-95 in the pinned release (``--map50-weight`` covers releases that
 
     python scripts/plot_training_curves.py --csv results/training/results.csv \
         --out results/training/curves_labeled.png
+
+With ``--compare`` it draws validation mAP50 of several runs in one panel instead (at most 3):
+
+    python scripts/plot_training_curves.py --out results/training/runs_compared.png --compare \
+        "First run=results/training/run1_auto_lr/results.csv" "Final run=results/training/results.csv"
 """
 
 from __future__ import annotations
@@ -86,6 +91,30 @@ def plot(df: pd.DataFrame, best: int, out: Path, title: str) -> None:
     plt.close(fig)
 
 
+def plot_comparison(runs: list[tuple[str, pd.DataFrame]], out: Path) -> None:
+    """Draw validation mAP50 per epoch for up to three runs, marking each run's best epoch."""
+    plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": MUTED,
+                         "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": AXIS})
+    fig, ax = plt.subplots(figsize=(10, 5.4), layout="constrained")
+    for (label, df), color in zip(runs, (ORANGE, MUTED, BLUE), strict=False):
+        best, col = best_epoch(df), "metrics/mAP50(B)"
+        value = df.loc[df["epoch"] == best, col].iloc[0]
+        ax.plot(df["epoch"], df[col], color=color, lw=2, zorder=3,
+                label=f"{label}\nsaved epoch {best}: {value:.3f}")
+        ax.plot([best], [value], "o", ms=9, color=color, mec="white", mew=2, zorder=4)
+    ax.set_title("Validation mAP50 per epoch, by training run", loc="left", fontsize=13, fontweight="bold",
+                 color=INK, pad=44)
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("mAP50")
+    ax.set_ylim(0, 0.8)
+    ax.grid(axis="y", color=GRID, lw=1, zorder=0)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(-0.01, 1.0), ncols=3, labelcolor=MUTED, fontsize=10)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=150, facecolor="white")
+    plt.close(fig)
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -93,7 +122,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=Path("results/training/curves_labeled.png"), help="output PNG")
     ap.add_argument("--title", default="YOLOv8s training on colorid-objects v1", help="figure title")
     ap.add_argument("--map50-weight", type=float, default=0.0, help="weight of mAP50 in the best-epoch fitness (0-1)")
+    ap.add_argument("--compare", nargs="+", metavar="LABEL=CSV", help="compare 2 or 3 runs instead (see above)")
     a = ap.parse_args(argv)
+    if a.compare:
+        pairs = [item.partition("=") for item in a.compare]
+        if not 2 <= len(pairs) <= 3 or any(not Path(csv).is_file() for _, _, csv in pairs):
+            sys.exit("error: --compare needs 2 or 3 LABEL=CSV items whose CSV files exist")
+        plot_comparison([(label, load_results(Path(csv))) for label, _, csv in pairs], a.out)
+        print(f"wrote {a.out.as_posix()}")
+        return 0
     if not a.csv.is_file():
         sys.exit(f"error: results file not found: {a.csv}")
     df = load_results(a.csv)
