@@ -46,5 +46,5 @@ First time in a clone: `git config core.hooksPath .githooks` (blocks AI attribut
 - explain Step C-5  # show a step's spec without executing it
 - I'm Dev A, prepare PR for Step 2  # fill PR template from the diff (no PR opened unless told)
 - I'm Dev C, sync with main  # fetch + rebase own branch
-- I'm Dev B, request contract change: add per-class AP table to metrics JSON  # logs to docs/HANDOFF.md only
+- I'm Dev B, request contract change: add per-class AP table to metrics JSON  # logs to docs/handoff/B.md only
 - time check  # time left to Dec 20, 2026, 11:59 PM vs critical path

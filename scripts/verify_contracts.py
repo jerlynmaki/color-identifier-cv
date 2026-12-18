@@ -7,6 +7,9 @@ Each check prints one line ``[PASS|WARN|FAIL] <stream> <item>: <message>``.
 * An artifact that exists but breaks its schema is FAIL.
 * Repo-hygiene breaches (frozen midterm file changed, tracked file over 25 MB,
   tracked ``datasets/``/``runs/``, AI files outside ``ai/``) are FAIL.
+* Handoff log (ai/CLAUDE.md §2): each ``docs/handoff/<X>.md`` may hold only well-formed entries sent by
+  Dev X, in time order, and may only grow at the bottom compared with ``origin/main`` (skipped if that ref
+  is missing). ``docs/HANDOFF.md`` is an index and must hold no entries. Breaches are FAIL.
 
 Exit code is 1 if any FAIL (or any WARN with ``--strict``), else 0.
 
@@ -20,6 +23,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -65,6 +69,18 @@ CSV_HEADERS: dict[str, list[str]] = {
 }
 LIGHTING = {"daylight", "warm_indoor", "dim", "mixed"}
 
+# ---- handoff log (ai/CLAUDE.md §2) ----------------------------------------------
+HANDOFF_INDEX = "docs/HANDOFF.md"
+HANDOFF_BASE_REF = "origin/main"
+ENTRY_START = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} \|")
+ENTRY = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \| from Dev ([ABCD]) → Dev [ABCD][^|]*"
+                   r" \| [^|].* \| (open|accepted|done|rejected.*)$")
+
+
+def handoff_file(stream: str) -> str:
+    """Repo-relative path of ``stream``'s own append-only handoff file."""
+    return f"docs/handoff/{stream}.md"
+
 STREAM_FILES: dict[str, list[str]] = {
     "A": ["scripts/download_dataset.py", "scripts/fix_data_yaml.py", "scripts/dataset_stats.py",
           "scripts/visualize_labels.py", "notebooks/01_dataset_colab.ipynb", "data/DATASET_CARD.md",
@@ -96,6 +112,8 @@ STREAM_FILES: dict[str, list[str]] = {
           "docs/PROGRESS.md", "docs/HANDOFF.md", "docs/FINAL_DOCUMENTATION.md", "docs/RUBRIC_SELF_CHECK.md",
           "docs/video/STORYBOARD.md", "docs/video/SCRIPT.md"],
 }
+for _stream, _files in STREAM_FILES.items():
+    _files.append(handoff_file(_stream))
 
 
 @dataclass
@@ -216,6 +234,45 @@ def validate_csv(path: Path, header: list[str]) -> list[str]:
     return errs
 
 
+def validate_handoff(path: Path, stream: str) -> list[str]:
+    """Check ``docs/handoff/<stream>.md``: well-formed entries, all sent by ``stream``, in time order."""
+    errs: list[str] = []
+    last = ""
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not ENTRY_START.match(line):
+            continue
+        m = ENTRY.match(line)
+        if not m:
+            errs.append(f"line {n}: not 'YYYY-MM-DD HH:MM | from Dev X → Dev Y | request | status'")
+            continue
+        when, sender = m.group(1), m.group(2)
+        if sender != stream:
+            errs.append(f"line {n}: entry from Dev {sender} belongs in {handoff_file(sender)}")
+        if when < last:
+            errs.append(f"line {n}: {when} is earlier than the line above ({last}); append at the bottom")
+        last = max(last, when)
+    return errs
+
+
+def validate_handoff_index(path: Path) -> list[str]:
+    """``docs/HANDOFF.md`` is an index only: entries must live in ``docs/handoff/<X>.md``."""
+    lines = [n for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+             if ENTRY_START.match(line)]
+    return [f"line {n}: handoff entries go in docs/handoff/<X>.md, not the index" for n in lines]
+
+
+def check_append_only(root: Path, rel: str, base_ref: str = HANDOFF_BASE_REF) -> list[str]:
+    """``rel`` must equal its ``base_ref`` version plus lines added at the bottom (skipped if absent there)."""
+    old = _git(root, "show", f"{base_ref}:{rel}")
+    if old is None:
+        return []
+    new = (root / rel).read_text(encoding="utf-8")
+    old_lines, new_lines = old.splitlines(), new.splitlines()
+    if new_lines[: len(old_lines)] != old_lines:
+        return [f"existing lines changed vs {base_ref}; the file is append-only (add new lines at the bottom)"]
+    return []
+
+
 VALIDATORS: dict[str, Callable[[Path], list[str]]] = {
     "data/data.yaml": validate_data_yaml,
     "results/dataset/stats.json": validate_stats,
@@ -223,6 +280,8 @@ VALIDATORS: dict[str, Callable[[Path], list[str]]] = {
     "results/metrics/metrics_test.json": validate_metrics,
     "results/unseen/summary.json": validate_summary,
     **{p: (lambda path, h=h: validate_csv(path, h)) for p, h in CSV_HEADERS.items()},
+    **{handoff_file(s): (lambda path, s=s: validate_handoff(path, s)) for s in STREAM_FILES},
+    HANDOFF_INDEX: validate_handoff_index,
 }
 
 
@@ -281,6 +340,8 @@ def run(streams: list[str], root: Path = REPO_ROOT) -> Report:
                 except OSError:
                     pass
             errs = VALIDATORS[rel](p) if rel in VALIDATORS else []
+            if rel.startswith("docs/handoff/"):
+                errs += check_append_only(root, rel)
             if errs:
                 for e in errs:
                     rep.add("FAIL", s, rel, e)
