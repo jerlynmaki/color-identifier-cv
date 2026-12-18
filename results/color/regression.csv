@@ -1,0 +1,14 @@
+case,expected_family,midterm_family,midterm_pct,v2_family,v2_pct,fixed
+synthetic_F1_orange_box_warm_light,Orange,Brown,100.0,Orange,100.0,yes
+synthetic_F2_dark_blue_dim,Blue,Black,100.0,Blue,100.0,yes
+synthetic_F3_navy_logo_folds,Blue,Purple,52.0,Blue,100.0,yes
+synthetic_F4_glass_bottle,White,Blue,100.0,Blue,82.6,no
+synthetic_F5_minor_yellow_stripe,Yellow,-,0.0,Yellow,7.8,yes
+synthetic_control_red_mug_daylight,Red,Red,100.0,Red,100.0,kept
+synthetic_control_green_book_desk,Green,Green,100.0,Green,100.0,kept
+synthetic_control_yellow_cup_warm,Yellow,Yellow,100.0,Yellow,100.0,kept
+synthetic_control_black_phone_beige_table,Black,Black,100.0,Black,100.0,kept
+synthetic_control_white_paper_gray_table,White,White,100.0,White,100.0,kept
+synthetic_control_purple_bag_daylight,Purple,Purple,100.0,Purple,100.0,kept
+synthetic_control_brown_wallet_white_desk,Brown,Brown,100.0,Brown,100.0,kept
+synthetic_control_pink_bottle_daylight,Pink,Pink,100.0,Pink,100.0,kept
