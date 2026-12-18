@@ -16,7 +16,7 @@ Each dev edits **only their own rows** (ai/CLAUDE.md §2). Status: `todo` | `in 
 | B5 | Dev B | Training doc section + video segment B | todo | | |
 | C1 | Dev C | Refactor midterm pipeline into colorid/ | done | 2026-12-18 | `colorid/` per §4.3; 77-shade palette CSV; 37 tests pass; names match color.py on synthetic patches and all 4 `samples/` images |
 | C2 | Dev C | Color fixes for midterm failures + regression | in progress | 2026-12-18 | v2 fixes + 145-shade palette + `color_regression.py` done; synthetic sims: 4/5 failures fixed (F4 glass not), 0/8 controls regressed; 83 tests pass. **Pending:** real re-shoots in `test_media/unseen/regression/cases.csv` |
-| C3 | Dev C | inference.py: YOLOv8 + color | todo | | |
+| C3 | Dev C | inference.py: YOLOv8 + color | in progress | 2026-12-18 | `inference.py` (image/folder/video/webcam, ByteTrack + EMA, predictions.csv merge, Figma overlay + side panel), notebook, 11 tests (94 total pass). Verified with `yolov8s.pt` on images + video + `--track`. **Pending:** live webcam check on a laptop |
 | C4 | Dev C | Unseen test set + disjointness check | todo | | |
 | C5 | Dev C | Unseen testing + error analysis + limitations | todo | | |
 | C6 | Dev C | (Optional) v2 web demo | todo | | |
