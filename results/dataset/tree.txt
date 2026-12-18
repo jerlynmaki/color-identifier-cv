@@ -1,0 +1,37 @@
+colorid-objects-v1/
+├── test/
+│   ├── images/
+│   │   ├── 000000005802_jpg.rf.473630ed7fb2e265064e934b62ccc5d4.jpg
+│   │   ├── 000000023812_jpg.rf.10c6c67929b6e30cdcd315ca7a665404.jpg
+│   │   ├── 000000024849_jpg.rf.677e69caac3b8b6c61858b40c69dc8ec.jpg
+│   │   └── ... (91 more, 94 files in total)
+│   └── labels/
+│       ├── 000000005802_jpg.rf.473630ed7fb2e265064e934b62ccc5d4.txt
+│       ├── 000000023812_jpg.rf.10c6c67929b6e30cdcd315ca7a665404.txt
+│       ├── 000000024849_jpg.rf.677e69caac3b8b6c61858b40c69dc8ec.txt
+│       └── ... (91 more, 94 files in total)
+├── train/
+│   ├── images/
+│   │   ├── 000000000643_jpg.rf.0d048adc35f9d269d50e8b82a9da481e.jpg
+│   │   ├── 000000000643_jpg.rf.d8d5406bbe4dab4f2244d8aa3501dfe3.jpg
+│   │   ├── 000000003685_jpg.rf.430d58d0dfa5203dafe9597669cee585.jpg
+│   │   └── ... (1307 more, 1310 files in total)
+│   └── labels/
+│       ├── 000000000643_jpg.rf.0d048adc35f9d269d50e8b82a9da481e.txt
+│       ├── 000000000643_jpg.rf.d8d5406bbe4dab4f2244d8aa3501dfe3.txt
+│       ├── 000000003685_jpg.rf.430d58d0dfa5203dafe9597669cee585.txt
+│       └── ... (1307 more, 1310 files in total)
+├── valid/
+│   ├── images/
+│   │   ├── 000000000536_jpg.rf.d5d690a895463341e8876b5608e14144.jpg
+│   │   ├── 000000001573_jpg.rf.0560af679a61af8d78d8541d763f8535.jpg
+│   │   ├── 000000003366_jpg.rf.a8586af990da3cc2c7cdfa88820b2007.jpg
+│   │   └── ... (184 more, 187 files in total)
+│   └── labels/
+│       ├── 000000000536_jpg.rf.d5d690a895463341e8876b5608e14144.txt
+│       ├── 000000001573_jpg.rf.0560af679a61af8d78d8541d763f8535.txt
+│       ├── 000000003366_jpg.rf.a8586af990da3cc2c7cdfa88820b2007.txt
+│       └── ... (184 more, 187 files in total)
+├── data.yaml
+├── README.dataset.txt
+└── README.roboflow.txt

@@ -39,7 +39,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", type=Path, default=Path("datasets/colorid-objects-v1"),
                     help="export folder holding data.yaml and train/ valid/ test/")
-    ap.add_argument("--committed-out", type=Path, default=Path("data/data.yaml"),
+    ap.add_argument("--committed-out", default="data/data.yaml",
                     help="where the portable copy (path: .) is written; '' to skip")
     ap.add_argument("--classes", nargs="+", default=FROZEN_CLASSES, help="frozen class order (index = class id)")
     ap.add_argument("--keep-export-order", action="store_true",
@@ -74,11 +74,16 @@ def build_remap(export_names: list[str], frozen: list[str]) -> dict[int, int]:
 
 
 def remap_labels(root: Path, remap: dict[int, int]) -> tuple[int, int]:
-    """Rewrite class ids in every ``*/labels/*.txt``. Returns (files changed, boxes)."""
+    """Rewrite class ids in every ``*/labels/*.txt``.
+
+    Returns (files whose class ids changed, total boxes). Every file is written back in the
+    same normalized form (single spaces, final newline), but only id changes are counted.
+    """
     pending: list[tuple[Path, str]] = []
-    boxes = 0
+    boxes = id_changed = 0
     for txt in sorted(root.glob("*/labels/*.txt")):
         out_lines = []
+        file_ids_changed = False
         for line in txt.read_text(encoding="utf-8").splitlines():
             parts = line.split()
             if not parts:
@@ -88,12 +93,14 @@ def remap_labels(root: Path, remap: dict[int, int]) -> tuple[int, int]:
                 sys.exit(f"{txt}: class id {cid} is outside the export's {len(remap)} names")
             out_lines.append(" ".join([str(remap[cid]), *parts[1:]]))
             boxes += 1
+            file_ids_changed = file_ids_changed or remap[cid] != cid
         new = "\n".join(out_lines) + ("\n" if out_lines else "")
+        id_changed += file_ids_changed
         if new != txt.read_text(encoding="utf-8"):
             pending.append((txt, new))
     for txt, new in pending:  # read everything first, then write, so a bad file aborts before any change
         txt.write_text(new, encoding="utf-8")
-    return len(pending), boxes
+    return id_changed, boxes
 
 
 def render(path: str, names: list[str]) -> str:
@@ -122,15 +129,17 @@ def main(argv: list[str] | None = None) -> None:
         names = list(a.classes)
         if any(k != v for k, v in remap.items()):
             changed, boxes = remap_labels(root, remap)
-            print(f"remapped class ids {export_names} -> {names}: {changed} label files, {boxes} boxes")
+            print(f"remapped class ids {export_names} -> {names}: "
+                  f"{changed} label files had ids changed, {boxes} boxes in total")
         else:
             print("class order already matches the frozen list; labels unchanged")
 
     src.write_text(render(root.as_posix(), names), encoding="utf-8")
     print(f"wrote runtime {src} (path: {root.as_posix()})")
-    if str(a.committed_out):
-        a.committed_out.parent.mkdir(parents=True, exist_ok=True)
-        a.committed_out.write_text(render(".", names), encoding="utf-8")
+    if a.committed_out:
+        out = Path(a.committed_out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render(".", names), encoding="utf-8")
         print(f"wrote committed {a.committed_out} (path: .)")
     print(f"nc={len(names)} names={names}")
 
