@@ -42,7 +42,7 @@ Search terms used on Roboflow Universe: "household objects", "everyday objects",
 | Quoted terms | "The annotations in this dataset along with this website belong to the COCO Consortium and are licensed under a Creative Commons Attribution 4.0 License." "The COCO Consortium does not own the copyright of the images. Use of the images must abide by the Flickr Terms of Use." (cocodataset.org, Terms of Use; wording checked against the copy in the Hugging Face `shunk031/MSCOCO` README because the official page could not be fetched; re-check on the official page before submission) |
 | Citation | Lin, T.-Y., et al. "Microsoft COCO: Common Objects in Context." ECCV 2014. arXiv:1405.0312 |
 | Annotation type | Axis-aligned **bounding boxes** (COCO `instances` detections), exported as YOLO txt (`class xc yc w h`, normalized) |
-| Raw counts | **Pending.** They are written to `datasets/coco-subset-raw/build_summary.json` when the builder runs in Colab, and copied here in A2. Target: about 1,500 images |
+| Raw counts | **936 images, 1,960 instances** (`build_summary.json` from the Colab build run, 2026-12-18, `--max-samples 1500 --min-box-area 0.005 --seed 0`). Fewer than the 1,500 target because images picked for two classes are merged into one, and images left with no box after the 0.5% size filter are dropped. Per class in §6.5 |
 
 ### Class list (frozen after A2; ids never change)
 
@@ -118,11 +118,41 @@ Ultralytics also applies its own on-the-fly augmentation during training (HSV ji
 
 ### 6.5 Version 1 counts
 
-Counts are **pending** until the Roboflow version is generated. They are copied here from notebook 01 (cells 3 and 7) and the `roboflow_version.png` screenshot. Expected total: about 1.7 × N (section 4).
+Sources: the console output of notebook 01 (cell 3, `build_summary.json`; cells 6 and 7) and `results/dataset/roboflow_split.png` and `roboflow_version.png` from the Colab + Roboflow run on 2026-12-18. Step A3 recomputes the counts from the export into `results/dataset/stats.json`.
+
+**Source images (before augmentation), split 70 / 20 / 10:**
+
+| Split | Source images | Share |
+|---|---|---|
+| train | 655 | 70% |
+| valid | 187 | 20% |
+| test | 94 | 10% |
+| **total** | **936** | 100% |
+
+**Version 1 export (train ×2 augmented):**
 
 | Split | Images | Share |
 |---|---|---|
-| train (after ×2 augmentation) | pending | pending |
-| valid | pending | pending |
-| test | pending | pending |
-| **total** | pending | must be within 300 to 5,000 |
+| train | 1,310 (655 × 2) | 82.3% |
+| valid | 187 | 11.8% |
+| test | 94 | 5.9% |
+| **total** | **1,591** | within 300 to 5,000 ✅ |
+
+The total matches the 1.7 × N plan of section 4 (1.7 × 936 = 1,591). The export holds 3,325 boxes, because train boxes are duplicated by augmentation. No label file is empty (Filter Null).
+
+**Instances per class in the raw subset (1,960 in total):**
+
+| id | class | instances |
+|---|---|---|
+| 0 | bottle | 174 |
+| 1 | cup | 217 |
+| 2 | book | 362 |
+| 3 | cell phone | 127 |
+| 4 | backpack | 180 |
+| 5 | handbag | 189 |
+| 6 | umbrella | 332 |
+| 7 | teddy bear | 379 |
+
+Imbalance: teddy bear has about 3× the instances of cell phone. Book and umbrella images often contain several objects, and cell phones are often too small to pass the 0.5% box filter. Dev B (B5) uses this table to discuss per-class AP.
+
+**Notes from the Roboflow run.** Modify Classes reported "0 remapped, 0 dropped", so the 8 classes arrived intact. Roboflow shows a warning icon next to Noise (up to 2% of pixels). The setting was kept because it is mild and targets dim-room sensor noise (failure 2).
