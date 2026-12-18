@@ -6,11 +6,15 @@ training, and saves it next to the Ultralytics outputs as ``train_config.json``.
 
 Variant: YOLOv8s (see docs/sections/02_training.md for the n/s/m comparison).
 
+Fine-tuning defaults: AdamW at lr0=0.0001 with the 10 backbone layers frozen. Our first run used
+``--optimizer auto`` (AdamW, lr 0.000833, nothing frozen) and peaked at epoch 1; the comparison is
+in docs/sections/02_training.md. Reproduce it with ``--optimizer auto --freeze 0``.
+
 Examples:
     # smoke test, no team dataset needed (coco8 downloads automatically)
     python train.py --data coco8.yaml --model yolov8s.pt --epochs 1 --imgsz 320 --batch 8
 
-    # full run (Colab T4), CLI contract from ai/CLAUDE.md §4.4
+    # full run (Colab T4), CLI contract from ai/CLAUDE.md §4.4 (fine-tuning settings are the defaults)
     python train.py --data datasets/colorid-objects-v1/data.yaml --model yolov8s.pt \
         --epochs 40 --imgsz 640 --batch 16 --patience 50 --seed 0
 """
@@ -47,9 +51,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--device", default=None,
                    help="device: '0' for first GPU, 'cpu', or omit to let Ultralytics pick")
     p.add_argument("--workers", type=int, default=8, help="dataloader worker processes")
-    p.add_argument("--optimizer", default="auto",
-                   help="optimizer: auto, SGD, Adam, AdamW, ... ('auto' picks by dataset size)")
-    p.add_argument("--lr0", type=float, default=0.01, help="initial learning rate (ignored when optimizer=auto)")
+    p.add_argument("--optimizer", default="AdamW",
+                   help="optimizer: auto, SGD, Adam, AdamW, ... ('auto' also picks the learning rate)")
+    p.add_argument("--lr0", type=float, default=0.0001, help="initial learning rate (ignored when optimizer=auto)")
+    p.add_argument("--warmup-bias-lr", type=float, default=0.0,
+                   help="bias learning rate at the start of warmup (Ultralytics default 0.1 is too high for AdamW)")
+    p.add_argument("--freeze", type=int, default=10,
+                   help="freeze the first N layers (10 = YOLOv8 backbone, 0 = train every layer)")
     p.add_argument("--project", default="runs/detect", help="output project folder (contract: runs/detect)")
     p.add_argument("--name", default="train", help="run name inside --project (contract: train)")
     return p
@@ -92,6 +100,8 @@ def train_kwargs(args: argparse.Namespace) -> dict[str, Any]:
         "workers": args.workers,
         "optimizer": args.optimizer,
         "lr0": args.lr0,
+        "warmup_bias_lr": args.warmup_bias_lr,
+        "freeze": args.freeze or None,
         # resolved at runtime: Ultralytics >= 8.4 nests a *relative* project under its own
         # runs dir (runs/detect/runs/detect/train), breaking the §4.2 contract path
         "project": str(Path(args.project).resolve()),

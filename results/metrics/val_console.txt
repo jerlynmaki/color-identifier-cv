@@ -1,0 +1,18 @@
+Model summary (fused): 72 layers, 11,128,680 parameters, 0 gradients, 28.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 2872.1±1042.5 MB/s, size: 75.0 KB)
+[K[34m[1mval: [0mScanning /content/color-identifier-cv/datasets/colorid-objects-v1/valid/labels.cache... 187 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 187/187 41.3Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 8% ━─────────── 1/12 1.8s/it 0.5s<20.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 17% ━━────────── 2/12 1.3s/it 1.3s<12.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 25% ━━━───────── 3/12 1.1s/it 2.1s<9.8s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 33% ━━━━──────── 4/12 1.1it/s 2.8s<7.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 42% ━━━━━─────── 5/12 1.7it/s 3.1s<4.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 6/12 2.3it/s 3.4s<2.6s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 58% ━━━━━━━───── 7/12 2.9it/s 3.6s<1.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 67% ━━━━━━━━──── 8/12 3.2it/s 3.9s<1.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 75% ━━━━━━━━━─── 9/12 3.5it/s 4.1s<0.9s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 83% ━━━━━━━━━━── 10/12 3.8it/s 4.3s<0.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 92% ━━━━━━━━━━━─ 11/12 4.0it/s 4.5s<0.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 12/12 2.6it/s 4.7s
+                   all        187        422      0.602      0.577      0.577      0.416
+                bottle         18         23      0.414      0.783      0.567      0.455
+                   cup         26         48      0.567       0.75      0.583      0.442
+                  book         29        108      0.528       0.28       0.33      0.187
+            cell phone         22         26      0.746      0.692      0.727      0.585
+              backpack         24         29      0.572       0.31      0.458      0.351
+               handbag         24         31      0.417      0.355      0.365      0.229
+              umbrella         39         75      0.822       0.64      0.744      0.486
+            teddy bear         39         82      0.747      0.805       0.84       0.59
+Speed: 5.4ms preprocess, 10.0ms inference, 0.0ms loss, 1.9ms postprocess per image
+Results saved to [1m/content/drive/MyDrive/colorid/runs/detect/eval_val[0m
+device: Tesla T4
+val: P=0.6017 R=0.5769 mAP50=0.5769 mAP50-95=0.4156 inference=9.956 ms/image
+wrote results/metrics/metrics_val.json
