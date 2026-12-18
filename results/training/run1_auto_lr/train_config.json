@@ -1,0 +1,30 @@
+{
+  "started_utc": "2026-12-18T16:06:01+00:00",
+  "model": "yolov8s.pt",
+  "train_kwargs": {
+    "data": "datasets/colorid-objects-v1/data.yaml",
+    "epochs": 40,
+    "imgsz": 640,
+    "batch": 16,
+    "patience": 50,
+    "seed": 0,
+    "deterministic": true,
+    "workers": 8,
+    "optimizer": "auto",
+    "lr0": 0.01,
+    "project": "/content/drive/MyDrive/colorid/runs/detect",
+    "name": "train",
+    "exist_ok": true,
+    "plots": true
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "ultralytics": "8.3.253",
+    "torch": "2.14.1+cu130",
+    "cuda_available": true,
+    "gpu": "Tesla T4"
+  },
+  "finished_utc": "2026-12-18T16:24:21+00:00",
+  "save_dir": "/content/drive/MyDrive/colorid/runs/detect/train"
+}
