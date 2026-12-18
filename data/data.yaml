@@ -1,0 +1,8 @@
+# colorid-objects v1: COCO 2017 subset (annotations CC BY 4.0, images Flickr terms of use).
+# Written by scripts/fix_data_yaml.py. Class ids are frozen (data/DATASET_CARD.md).
+path: .
+train: train/images
+val: valid/images
+test: test/images
+nc: 8
+names: [bottle, cup, book, cell phone, backpack, handbag, umbrella, teddy bear]

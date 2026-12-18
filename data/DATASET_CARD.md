@@ -73,3 +73,56 @@ python scripts/build_coco_subset.py --classes bottle cup book "cell phone" backp
 ```
 
 Next (A2): upload `datasets/coco-subset-raw/` to Roboflow as `colorid-objects`, then apply preprocessing, augmentation and the split, and export v1 in YOLOv8 format.
+
+## 6. Version recipe: `colorid-objects` v1 (Step A2)
+
+The raw COCO subset (section 5) is uploaded to Roboflow as project `colorid-objects`. Version 1 is generated in the Roboflow web UI with the settings below and downloaded in YOLOv8 format with `scripts/download_dataset.py`. Every step runs in `notebooks/01_dataset_colab.ipynb`. Screenshots of each Roboflow screen: `results/dataset/roboflow_{split,preprocessing,augmentation,version}.png`.
+
+**Augmentation affects detector training only.** The color pipeline (`colorid/`) always reads the original, un-augmented camera pixels inside each detected box. Augmentation teaches the detector to *find* an object under shifted light and color. It never changes the color the user is told.
+
+### 6.1 Split
+
+| Setting | Value | Reason |
+|---|---|---|
+| Train / valid / test | **70 / 20 / 10** (Roboflow "Rebalance") | §4.1 contract. 20% valid gives stable per-class mAP for 8 classes. The 10% test split is held out for B3's final metrics |
+
+### 6.2 Preprocessing (applied to all splits)
+
+| Step | Setting | Reason |
+|---|---|---|
+| Drop small boxes | boxes < 0.5% of image area removed, done in `build_coco_subset.py --min-box-area 0.005` (Roboflow has no box-size filter) | COCO has many tiny background objects. Nobody holds a 20 px bottle up to a webcam, and tiny boxes hold too few pixels for color analysis |
+| Filter Null | every image must keep at least one annotation | images emptied by the class and size filters would only teach "nothing here" from cluttered COCO scenes |
+| Auto-Orient | on | strips EXIF rotation so the pixels and the boxes agree |
+| Modify Classes | keep the 8 frozen classes | the builder already keeps only these. The step guards against stray labels |
+| Resize | **Fit (black edges) in 640×640** | YOLOv8's native input size. Letterboxing keeps the aspect ratio, so objects are not stretched. A stretched bottle or book would teach the detector shapes that do not exist |
+
+### 6.3 Augmentation (train split only, **2 outputs per training example**)
+
+| Augmentation | Setting | Midterm failure it targets / reason |
+|---|---|---|
+| Brightness | −25% to +25% | Failure 2 (dark blue read as black) and dim rooms: the detector must still find objects at low L* |
+| Exposure | −15% to +15% | Failures 1 and 2: webcam auto-exposure swings between warm-lit and dim scenes |
+| Hue | −15° to +15° | Failures 1 and 4: the detector must find a bottle or box **whatever its color**. Naming the color is the color pipeline's job, so the detector must not learn "orange = box" |
+| Saturation | −25% to +25% | Failure 1 (warm cast desaturating orange toward khaki) and failure 4 (low-saturation transparent glass) |
+| Blur | up to 1.5 px | webcam softness and slight motion when an object is handheld |
+| Noise | up to 2% of pixels | sensor noise in dim rooms (failure 2) |
+| Flip | horizontal | handheld objects appear in either hand. No vertical flip: upside-down bottles and cups are rare |
+| Rotation | −10° to +10° | objects are held slightly tilted. Larger angles would loosen the axis-aligned boxes |
+
+Ultralytics also applies its own on-the-fly augmentation during training (HSV jitter, mosaic, translate, scale). Dev B documents those in `docs/sections/02_training.md`.
+
+### 6.4 Export and class order
+
+- Export format: **YOLOv8** (`train/ valid/ test/`, each with `images/` + `labels/`, plus `data.yaml`), downloaded to `datasets/colorid-objects-v1/` (gitignored). A zip of the same folder is on the team Drive as `colorid/colorid-objects-v1.zip`, with the link in `docs/handoff/A.md`.
+- Roboflow writes class names in **alphabetical** order. That would change the ids frozen in section 4. `scripts/fix_data_yaml.py` rewrites the class id in every label file back to the frozen order (0 bottle … 7 teddy bear). It then writes the runtime `data.yaml` with an absolute `path:` and the committed `data/data.yaml` with `path: .`. Running it twice changes nothing.
+
+### 6.5 Version 1 counts
+
+Counts are **pending** until the Roboflow version is generated. They are copied here from notebook 01 (cells 3 and 7) and the `roboflow_version.png` screenshot. Expected total: about 1.7 × N (section 4).
+
+| Split | Images | Share |
+|---|---|---|
+| train (after ×2 augmentation) | pending | pending |
+| valid | pending | pending |
+| test | pending | pending |
+| **total** | pending | must be within 300 to 5,000 |

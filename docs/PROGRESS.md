@@ -5,7 +5,7 @@ Each dev edits **only their own rows** (ai/CLAUDE.md §2). Status: `todo` | `in 
 | Step | Owner | Title | Status | Date | Notes |
 |---|---|---|---|---|---|
 | A1 | Dev A | Dataset selection + license check | done | 2026-12-18 | COCO-2017 8-class subset chosen over 2 Roboflow candidates; CC BY 4.0 quoted; classes frozen (nc=8); raw counts pending the Colab build run |
-| A2 | Dev A | Dataset version (preprocess + augment) + YOLOv8 export | todo | | |
+| A2 | Dev A | Dataset version (preprocess + augment) + YOLOv8 export | in progress | 2026-12-18 | `download_dataset.py`, `fix_data_yaml.py` (remaps Roboflow alphabetical ids to frozen order; tested on a fake export), notebook 01, `data/data.yaml` (nc=8), version recipe in DATASET_CARD §6. **Pending (Colab + Roboflow UI):** build/upload, generate v1, download, counts, roboflow_*.png screenshots, Drive zip link |
 | A3 | Dev A | Structure exploration + dataset statistics | todo | | |
 | A4 | Dev A | Representative images + annotations | todo | | |
 | A5 | Dev A | Dataset doc section + video segment A | todo | | |
