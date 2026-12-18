@@ -10,7 +10,7 @@ Each dev edits **only their own rows** (ai/CLAUDE.md §2). Status: `todo` | `in 
 | A4 | Dev A | Representative images + annotations | todo | | |
 | A5 | Dev A | Dataset doc section + video segment A | todo | | |
 | B1 | Dev B | Variant selection + train.py + smoke test | done | 2026-12-18 | YOLOv8s justified (02_training.md table); `train.py` + Colab notebook 02; coco8 1-epoch smoke test wrote `runs/detect/train/weights/best.pt` (CPU, ultralytics 8.4.246); fixed 8.4 nesting relative `project` (runs/detect/runs/detect) |
-| B2 | Dev B | Full training run (Colab GPU) | todo | | |
+| B2 | Dev B | Full training run (Colab GPU) | in progress | 2026-12-18 | A2 export checked (1,310/187/94, 0 bad labels); notebook 02 ready with ultralytics 8.3.253, checkpoints and log on Drive; 40-epoch Colab run pending |
 | B3 | Dev B | Validation + metrics export | todo | | |
 | B4 | Dev B | Training graphs (labeled) | todo | | |
 | B5 | Dev B | Training doc section + video segment B | todo | | |
