@@ -1,0 +1,11 @@
+#!/bin/sh
+# Reject commit messages that carry AI attribution lines (see ai/CLAUDE.md §0).
+# Enable once per clone:  git config core.hooksPath .githooks
+root="$(git rev-parse --show-toplevel)"
+for py in python3 python py; do
+  if command -v "$py" >/dev/null 2>&1 && "$py" -c "import sys" >/dev/null 2>&1; then
+    exec "$py" "$root/.github/scripts/check_ai_attribution.py" --file "$1"
+  fi
+done
+echo "commit-msg hook: no Python found; cannot check for AI attribution" >&2
+exit 1

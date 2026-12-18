@@ -1,4 +1,49 @@
-# Real-Time Object Color Identifier for Colorblind Individuals
+# Real-Time Object Color Identifier for Colorblind Individuals — v2
+
+CSC 126 Final Project (Option 1): **YOLOv8 object detection + color identification**.
+
+v2 trains a YOLOv8s detector on a public bounding-box dataset; each detected box replaces the midterm's fixed
+Sampling Zone, and an improved color pipeline names the dominant and secondary colors of the object (share %,
+RGB, HEX). The midterm app (`color.py`, `web.py`) is kept unchanged as the baseline.
+
+| | Link |
+|---|---|
+| Video (YouTube) | _TBD (D4)_ |
+| Midterm web demo | https://color-identifier-cv.onrender.com/ |
+| Dataset | _TBD (A1, see `data/DATASET_CARD.md`)_ |
+| Final documentation | `docs/FINAL_DOCUMENTATION.md` _(D3)_ |
+
+## Team
+
+| Member | Role |
+|---|---|
+| Jerlyn T. Makiling | _TBD_ |
+| Krischelle Ann M. Mernilo | _TBD_ |
+| Lhyzl Jhyn Dooma | _TBD_ |
+
+## Quick start (v2)
+
+```bash
+pip install -r requirements-final.txt
+git config core.hooksPath .githooks          # once per clone: blocks AI attribution lines in commits
+python train.py --data datasets/colorid-objects-v1/data.yaml --model yolov8s.pt --epochs 40 --imgsz 640 --batch 16
+python evaluate.py --weights weights/best.pt --data datasets/colorid-objects-v1/data.yaml --split test
+python inference.py --weights weights/best.pt --source 0 --show --track
+```
+
+_Scripts are being implemented step by step; see `docs/PROGRESS.md`._
+
+## Results (v2)
+
+_TBD (B3, C5): metrics come only from `results/metrics/*.json` and `results/unseen/summary.json`._
+
+## Repository layout
+
+See `ai/CLAUDE.md` §3. Checks: `ruff check .`, `pytest -q`, `python scripts/verify_contracts.py --stream all`.
+
+---
+
+## Midterm baseline (v1, frozen)
 
 CSC 126 - Computer Vision - Midterm Project
 
@@ -11,7 +56,7 @@ It is designed as an assistive tool for people with colour vision deficiency
 (e.g. red-green colour blindness) who need a reliable colour name rather than a
 guess.
 
-## Features
+### Features
 
 - Live webcam loop with a clearly marked centre Sampling Zone
 - Detects the **dominant colour and all secondary colours** in the zone
@@ -24,7 +69,7 @@ guess.
 - Screenshot + CSV result logging for testing and the report
 - Survives camera hiccups and processing errors without crashing
 
-## Computer Vision techniques (midterm topics)
+### Computer Vision techniques (midterm topics)
 
 | Topic | Where it is used |
 |-------|------------------|
@@ -32,13 +77,13 @@ guess.
 | b. Image segmentation | Centre ROI crop, HSV glare threshold, background subtraction + morphology |
 | d. Image analysis and transformation | K-Means clustering in LAB, Euclidean colour distance to a named palette, live bounding overlay and text labels |
 
-## Requirements
+### Requirements
 
 - Python 3.9 or newer
 - A working webcam (built-in laptop camera is fine)
 - Windows, macOS, or Linux
 
-## Installation
+### Installation
 
 ```bash
 # 1. Clone the repository
@@ -56,7 +101,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## How to run
+### How to run
 
 ```bash
 python color_identifier.py
@@ -91,7 +136,7 @@ python color_identifier.py --source samples/sample_olive_navy.png
 The same keys work (`b`, `w`, `k`, `s`, ...). Put the object in the middle of
 the picture so it falls inside the Sampling Zone.
 
-## Keyboard controls
+### Keyboard controls
 
 | Key | Action |
 |-----|--------|
@@ -114,7 +159,7 @@ the picture so it falls inside the Sampling Zone.
    "Segmentation mask" thumbnail shows exactly what is being counted.
 4. Keep the camera still after pressing `b`.
 
-## Project structure
+### Project structure
 
 ```
 colorblind-color-identifier/
@@ -129,7 +174,7 @@ colorblind-color-identifier/
 `-- screenshots/             # test captures + results_log.csv
 ```
 
-## Known limitations
+### Known limitations
 
 - Colour names depend on lighting: warm or dim light shifts results (use `w`).
 - Shiny or glossy surfaces create glare that looks white (use `g`).
@@ -137,7 +182,7 @@ colorblind-color-identifier/
 - The named palette has 37 colours; unusual shades snap to the nearest name.
 - The tool reports colours on an object, not colour-vision-corrected images.
 
-## Team
+### Team
 
 | Member | Role |
 |--------|------|
@@ -145,6 +190,6 @@ colorblind-color-identifier/
 | Member 2 | Integration and UI/UX engineer |
 | Member 3 | DevOps, documentation and QA specialist |
 
-## License
+### License
 
 Academic project for CSC 126. Add a license here if you plan to publish it.
