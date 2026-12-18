@@ -18,13 +18,11 @@ Rules for D3:
 
 | Member | Role | Stream / responsibilities |
 |---|---|---|
-| _FILL: [name]_ | Dev A – Dataset | Dataset selection, Roboflow version (preprocessing + augmentation), YOLOv8 export, dataset statistics (Part 1) |
-| _FILL: [name]_ | Dev B – Training | YOLOv8 variant choice, training, validation metrics, training graphs (Part 2a) |
-| _FILL: [name]_ | Dev C – Inference + Color + Testing | Color pipeline improvements, `inference.py`, unseen test set, error analysis (Part 2b) |
+| Lhyzl Jhyn Dooma | Dev A – Dataset | Dataset selection, Roboflow version (preprocessing + augmentation), YOLOv8 export, dataset statistics (Part 1) |
+| Zym Makinano | Dev B – Training | YOLOv8 variant choice, training, validation metrics, training graphs (Part 2a) |
+| Jerlyn T. Makiling | Dev C – Inference + Color + Testing | Color pipeline improvements, `inference.py`, unseen test set, error analysis (Part 2b) |
 | Krischelle Ann M. Mernilo | Dev D – Integration, Docs, Video | Repo, CI, documentation, video script and editing, submission |
 
-<!-- FILL (D2/D3): members are Jerlyn T. Makiling, Krischelle Ann M. Mernilo, Lhyzl Jhyn Dooma (+ 4th member if any).
-     Put each name next to their Dev role; if one member holds two roles, list both roles on their row. -->
 
 ## 2. Midterm recap and Option 1 rationale
 
