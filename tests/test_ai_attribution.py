@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
+import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -47,3 +50,84 @@ def test_hook_mode_ignores_comments_and_diff(tmp_path: Path) -> None:
     assert ca.main(["--file", str(msg)]) == 0
     msg.write_text("[Dev D][Step 1] bad\n\nCo-authored-by: Claude <noreply@anthropic.com>\n", encoding="utf-8")
     assert ca.main(["--file", str(msg)]) == 1
+
+
+# ---- CI range selection (.github/workflows/ci.yml, "Commit messages carry no AI attribution") ----
+CHECK_LINE = 'python .github/scripts/check_ai_attribution.py --range "$RANGE"'
+ZERO = "0" * 40
+
+
+def _range_script() -> str:
+    """The step's shell script, with the checker call replaced by printing the chosen range."""
+    yaml = pytest.importorskip("yaml")
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    step = next(s for s in wf["jobs"]["ai-attribution"]["steps"]
+                if s.get("name") == "Commit messages carry no AI attribution")
+    assert wf["jobs"]["ai-attribution"]["steps"][0]["with"]["fetch-depth"] == 0
+    assert CHECK_LINE in step["run"]
+    return step["run"].replace(CHECK_LINE, 'echo "RANGE=$RANGE"')
+
+
+@pytest.fixture()
+def repo(tmp_path: Path) -> dict[str, object]:
+    """A clone of a bare 'origin' with main (one commit) and a pushed feature branch (two commits)."""
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("bash not available")
+    work = tmp_path / "work"
+
+    def git(*args: str, cwd: Path = work) -> str:
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+    git("init", "-q", "--bare", "-b", "main", str(tmp_path / "origin.git"), cwd=tmp_path)
+    git("clone", "-q", str(tmp_path / "origin.git"), str(work), cwd=tmp_path)
+    for k, v in {"user.email": "t@example.com", "user.name": "t", "core.hooksPath": "/dev/null"}.items():
+        git("config", k, v)
+    git("checkout", "-q", "-b", "main")
+    git("commit", "-q", "--allow-empty", "-m", "base")
+    git("push", "-q", "origin", "main")
+    git("checkout", "-q", "-b", "feature")
+    git("commit", "-q", "--allow-empty", "-m", "one")
+    one = git("rev-parse", "HEAD")
+    git("commit", "-q", "--allow-empty", "-m", "two")
+    two = git("rev-parse", "HEAD")
+
+    def run(event: str = "push", before: str = "", sha: str = two, pr_base: str = "", pr_head: str = "") -> str:
+        env = {**os.environ, "EVENT": event, "BEFORE": before, "SHA": sha,
+               "PR_BASE": pr_base, "PR_HEAD": pr_head}
+        out = subprocess.run([bash, "-c", _range_script()], cwd=work, env=env, check=True,
+                             capture_output=True, text=True).stdout
+        return next(line for line in out.splitlines() if line.startswith("RANGE=")).removeprefix("RANGE=")
+
+    return {"git": git, "run": run, "one": one, "two": two}
+
+
+def test_ci_range_pull_request_unchanged(repo: dict) -> None:
+    assert repo["run"](event="pull_request", pr_base="aaa", pr_head="bbb") == "aaa..bbb"
+
+
+def test_ci_range_new_branch(repo: dict) -> None:
+    assert repo["run"](before=ZERO) == repo["two"]
+    assert repo["run"](before="") == repo["two"]
+
+
+def test_ci_range_fast_forward_push(repo: dict) -> None:
+    assert repo["run"](before=repo["one"]) == f"{repo['one']}..{repo['two']}"
+
+
+def test_ci_range_force_push_before_missing(repo: dict) -> None:
+    # After a rebase + force push the old tip is not in the clone at all.
+    assert repo["run"](before="1" * 40) == f"origin/main..{repo['two']}"
+
+
+def test_ci_range_force_push_before_not_ancestor(repo: dict) -> None:
+    git = repo["git"]
+    git("commit", "-q", "--amend", "--allow-empty", "-m", "two, rewritten")
+    new = git("rev-parse", "HEAD")
+    assert repo["run"](before=repo["two"], sha=new) == f"origin/main..{new}"
+
+
+def test_ci_range_without_main_checks_full_history(repo: dict) -> None:
+    git = repo["git"]
+    git("remote", "remove", "origin")
+    assert repo["run"](before="1" * 40) == repo["two"]

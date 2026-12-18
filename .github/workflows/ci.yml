@@ -27,9 +27,15 @@ jobs:
             RANGE="$PR_BASE..$PR_HEAD"
           elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
             RANGE="$SHA"          # new branch: check its full history
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git merge-base --is-ancestor "$BEFORE" "$SHA"; then
+            RANGE="$BEFORE..$SHA" # normal (fast-forward) push
+          elif git fetch -q origin "+refs/heads/main:refs/remotes/origin/main" 2>/dev/null \
+               || git rev-parse -q --verify "refs/remotes/origin/main^{commit}" >/dev/null; then
+            RANGE="origin/main..$SHA"   # force push (rebase, ai/CLAUDE.md §7): BEFORE was rewritten away
           else
-            RANGE="$BEFORE..$SHA"
+            RANGE="$SHA"          # main unavailable: check the full history
           fi
+          echo "ai-attribution range: $RANGE"
           python .github/scripts/check_ai_attribution.py --range "$RANGE"
       - name: PR body carries no AI attribution
         if: github.event_name == 'pull_request'
