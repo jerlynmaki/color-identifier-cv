@@ -1,0 +1,81 @@
+{
+  "dataset": "colorid-objects-v1",
+  "source_url": "https://cocodataset.org",
+  "license": "COCO 2017 annotations CC BY 4.0; images under the Flickr terms of use",
+  "classes": [
+    "bottle",
+    "cup",
+    "book",
+    "cell phone",
+    "backpack",
+    "handbag",
+    "umbrella",
+    "teddy bear"
+  ],
+  "splits": {
+    "train": {
+      "images": 1310,
+      "instances": 2731
+    },
+    "valid": {
+      "images": 187,
+      "instances": 422
+    },
+    "test": {
+      "images": 94,
+      "instances": 172
+    }
+  },
+  "instances_per_class": {
+    "bottle": 300,
+    "cup": 357,
+    "book": 586,
+    "cell phone": 217,
+    "backpack": 316,
+    "handbag": 338,
+    "umbrella": 561,
+    "teddy bear": 650
+  },
+  "bbox_area_pct": {
+    "p10": 0.5051,
+    "p50": 1.7021,
+    "p90": 15.6225
+  },
+  "label_errors": 0,
+  "total_images": 1591,
+  "total_instances": 3325,
+  "instances_per_class_per_split": {
+    "train": {
+      "bottle": 252,
+      "cup": 280,
+      "book": 449,
+      "cell phone": 180,
+      "backpack": 272,
+      "handbag": 298,
+      "umbrella": 458,
+      "teddy bear": 542
+    },
+    "valid": {
+      "bottle": 23,
+      "cup": 48,
+      "book": 108,
+      "cell phone": 26,
+      "backpack": 29,
+      "handbag": 31,
+      "umbrella": 75,
+      "teddy bear": 82
+    },
+    "test": {
+      "bottle": 25,
+      "cup": 29,
+      "book": 29,
+      "cell phone": 11,
+      "backpack": 15,
+      "handbag": 9,
+      "umbrella": 28,
+      "teddy bear": 26
+    }
+  },
+  "bbox_area_pct_note": "box w*h as % of the image; images are letterboxed to 640x640",
+  "label_error_files": []
+}
