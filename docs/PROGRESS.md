@@ -5,7 +5,7 @@ Each dev edits **only their own rows** (ai/CLAUDE.md §2). Status: `todo` | `in 
 | Step | Owner | Title | Status | Date | Notes |
 |---|---|---|---|---|---|
 | A1 | Dev A | Dataset selection + license check | done | 2026-12-18 | COCO-2017 8-class subset chosen over 2 Roboflow candidates; CC BY 4.0 quoted; classes frozen (nc=8); raw counts pending the Colab build run |
-| A2 | Dev A | Dataset version (preprocess + augment) + YOLOv8 export | todo | | |
+| A2 | Dev A | Dataset version (preprocess + augment) + YOLOv8 export | done | 2026-12-18 | Roboflow `colorid-objects` v1: 936 source images → 1,591 (train 1,310 / valid 187 / test 94; 70/20/10 before ×2 train aug); nc=8, ids remapped to the frozen order; recipe + counts in DATASET_CARD §6; 4 `results/dataset/roboflow_*.png`; Drive zip link in handoff/A.md |
 | A3 | Dev A | Structure exploration + dataset statistics | todo | | |
 | A4 | Dev A | Representative images + annotations | todo | | |
 | A5 | Dev A | Dataset doc section + video segment A | todo | | |

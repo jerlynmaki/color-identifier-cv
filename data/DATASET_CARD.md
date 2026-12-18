@@ -42,7 +42,7 @@ Search terms used on Roboflow Universe: "household objects", "everyday objects",
 | Quoted terms | "The annotations in this dataset along with this website belong to the COCO Consortium and are licensed under a Creative Commons Attribution 4.0 License." "The COCO Consortium does not own the copyright of the images. Use of the images must abide by the Flickr Terms of Use." (cocodataset.org, Terms of Use; wording checked against the copy in the Hugging Face `shunk031/MSCOCO` README because the official page could not be fetched; re-check on the official page before submission) |
 | Citation | Lin, T.-Y., et al. "Microsoft COCO: Common Objects in Context." ECCV 2014. arXiv:1405.0312 |
 | Annotation type | Axis-aligned **bounding boxes** (COCO `instances` detections), exported as YOLO txt (`class xc yc w h`, normalized) |
-| Raw counts | **Pending.** They are written to `datasets/coco-subset-raw/build_summary.json` when the builder runs in Colab, and copied here in A2. Target: about 1,500 images |
+| Raw counts | **936 images, 1,960 instances** (`build_summary.json` from the Colab build run, 2026-12-18, `--max-samples 1500 --min-box-area 0.005 --seed 0`). Fewer than the 1,500 target because images picked for two classes are merged into one, and images left with no box after the 0.5% size filter are dropped. Per class in §6.5 |
 
 ### Class list (frozen after A2; ids never change)
 
@@ -73,3 +73,86 @@ python scripts/build_coco_subset.py --classes bottle cup book "cell phone" backp
 ```
 
 Next (A2): upload `datasets/coco-subset-raw/` to Roboflow as `colorid-objects`, then apply preprocessing, augmentation and the split, and export v1 in YOLOv8 format.
+
+## 6. Version recipe: `colorid-objects` v1 (Step A2)
+
+The raw COCO subset (section 5) is uploaded to Roboflow as project `colorid-objects`. Version 1 is generated in the Roboflow web UI with the settings below and downloaded in YOLOv8 format with `scripts/download_dataset.py`. Every step runs in `notebooks/01_dataset_colab.ipynb`. Screenshots of each Roboflow screen: `results/dataset/roboflow_{split,preprocessing,augmentation,version}.png`.
+
+**Augmentation affects detector training only.** The color pipeline (`colorid/`) always reads the original, un-augmented camera pixels inside each detected box. Augmentation teaches the detector to *find* an object under shifted light and color. It never changes the color the user is told.
+
+### 6.1 Split
+
+| Setting | Value | Reason |
+|---|---|---|
+| Train / valid / test | **70 / 20 / 10** (Roboflow "Rebalance") | §4.1 contract. 20% valid gives stable per-class mAP for 8 classes. The 10% test split is held out for B3's final metrics |
+
+### 6.2 Preprocessing (applied to all splits)
+
+| Step | Setting | Reason |
+|---|---|---|
+| Drop small boxes | boxes < 0.5% of image area removed, done in `build_coco_subset.py --min-box-area 0.005` (Roboflow has no box-size filter) | COCO has many tiny background objects. Nobody holds a 20 px bottle up to a webcam, and tiny boxes hold too few pixels for color analysis |
+| Filter Null | every image must keep at least one annotation | images emptied by the class and size filters would only teach "nothing here" from cluttered COCO scenes |
+| Auto-Orient | on | strips EXIF rotation so the pixels and the boxes agree |
+| Modify Classes | keep the 8 frozen classes | the builder already keeps only these. The step guards against stray labels |
+| Resize | **Fit (black edges) in 640×640** | YOLOv8's native input size. Letterboxing keeps the aspect ratio, so objects are not stretched. A stretched bottle or book would teach the detector shapes that do not exist |
+
+### 6.3 Augmentation (train split only, **2 outputs per training example**)
+
+| Augmentation | Setting | Midterm failure it targets / reason |
+|---|---|---|
+| Brightness | −25% to +25% | Failure 2 (dark blue read as black) and dim rooms: the detector must still find objects at low L* |
+| Exposure | −15% to +15% | Failures 1 and 2: webcam auto-exposure swings between warm-lit and dim scenes |
+| Hue | −15° to +15° | Failures 1 and 4: the detector must find a bottle or box **whatever its color**. Naming the color is the color pipeline's job, so the detector must not learn "orange = box" |
+| Saturation | −25% to +25% | Failure 1 (warm cast desaturating orange toward khaki) and failure 4 (low-saturation transparent glass) |
+| Blur | up to 1.5 px | webcam softness and slight motion when an object is handheld |
+| Noise | up to 2% of pixels | sensor noise in dim rooms (failure 2) |
+| Flip | horizontal | handheld objects appear in either hand. No vertical flip: upside-down bottles and cups are rare |
+| Rotation | −10° to +10° | objects are held slightly tilted. Larger angles would loosen the axis-aligned boxes |
+
+Ultralytics also applies its own on-the-fly augmentation during training (HSV jitter, mosaic, translate, scale). Dev B documents those in `docs/sections/02_training.md`.
+
+### 6.4 Export and class order
+
+- Export format: **YOLOv8** (`train/ valid/ test/`, each with `images/` + `labels/`, plus `data.yaml`), downloaded to `datasets/colorid-objects-v1/` (gitignored). A zip of the same folder is on the team Drive as `colorid/colorid-objects-v1.zip`, with the link in `docs/handoff/A.md`.
+- Roboflow writes class names in **alphabetical** order. That would change the ids frozen in section 4. `scripts/fix_data_yaml.py` rewrites the class id in every label file back to the frozen order (0 bottle … 7 teddy bear). It then writes the runtime `data.yaml` with an absolute `path:` and the committed `data/data.yaml` with `path: .`. Running it twice changes nothing.
+
+### 6.5 Version 1 counts
+
+Sources: the console output of notebook 01 (cell 3, `build_summary.json`; cells 6 and 7) and `results/dataset/roboflow_split.png` and `roboflow_version.png` from the Colab + Roboflow run on 2026-12-18. Step A3 recomputes the counts from the export into `results/dataset/stats.json`.
+
+**Source images (before augmentation), split 70 / 20 / 10:**
+
+| Split | Source images | Share |
+|---|---|---|
+| train | 655 | 70% |
+| valid | 187 | 20% |
+| test | 94 | 10% |
+| **total** | **936** | 100% |
+
+**Version 1 export (train ×2 augmented):**
+
+| Split | Images | Share |
+|---|---|---|
+| train | 1,310 (655 × 2) | 82.3% |
+| valid | 187 | 11.8% |
+| test | 94 | 5.9% |
+| **total** | **1,591** | within 300 to 5,000 ✅ |
+
+The total matches the 1.7 × N plan of section 4 (1.7 × 936 = 1,591). The export holds 3,325 boxes, because train boxes are duplicated by augmentation. No label file is empty (Filter Null).
+
+**Instances per class in the raw subset (1,960 in total):**
+
+| id | class | instances |
+|---|---|---|
+| 0 | bottle | 174 |
+| 1 | cup | 217 |
+| 2 | book | 362 |
+| 3 | cell phone | 127 |
+| 4 | backpack | 180 |
+| 5 | handbag | 189 |
+| 6 | umbrella | 332 |
+| 7 | teddy bear | 379 |
+
+Imbalance: teddy bear has about 3× the instances of cell phone. Book and umbrella images often contain several objects, and cell phones are often too small to pass the 0.5% box filter. Dev B (B5) uses this table to discuss per-class AP.
+
+**Notes from the Roboflow run.** Modify Classes reported "0 remapped, 0 dropped", so the 8 classes arrived intact. Roboflow shows a warning icon next to Noise (up to 2% of pixels). The setting was kept because it is mild and targets dim-room sensor noise (failure 2).
