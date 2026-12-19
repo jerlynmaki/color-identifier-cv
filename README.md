@@ -8,10 +8,10 @@ RGB, HEX). The midterm app (`color.py`, `web.py`) is kept unchanged as the basel
 
 | | Link |
 |---|---|
-| Video (YouTube) | _TBD (D4)_ |
+| Video (YouTube) | _added at upload (D4)_ |
 | Midterm web demo | https://color-identifier-cv.onrender.com/ |
-| Dataset | _TBD (A1, see `data/DATASET_CARD.md`)_ |
-| Final documentation | `docs/FINAL_DOCUMENTATION.md` _(D3)_ |
+| Dataset | `colorid-objects` v1: COCO 2017 8-class subset, https://cocodataset.org (annotations CC BY 4.0, images Flickr terms of use); see `data/DATASET_CARD.md` |
+| Final documentation | [`docs/FINAL_DOCUMENTATION.md`](docs/FINAL_DOCUMENTATION.md) · [PDF](docs/FINAL_DOCUMENTATION.pdf) |
 
 ## Team
 
@@ -27,16 +27,36 @@ RGB, HEX). The midterm app (`color.py`, `web.py`) is kept unchanged as the basel
 ```bash
 pip install -r requirements-final.txt
 git config core.hooksPath .githooks          # once per clone: blocks AI attribution lines in commits
-python train.py --data datasets/colorid-objects-v1/data.yaml --model yolov8s.pt --epochs 40 --imgsz 640 --batch 16
-python evaluate.py --weights weights/best.pt --data datasets/colorid-objects-v1/data.yaml --split test
-python inference.py --weights weights/best.pt --source 0 --show --track
-```
 
-_Scripts are being implemented step by step; see `docs/PROGRESS.md`._
+# live webcam: YOLOv8 boxes + color names (keys: F freeze, C calibrate white, S switch camera, M mirror, P save, Q quit)
+python inference.py --weights weights/best.pt --source 0 --show --track
+
+# photos / folders / videos -> annotated outputs + predictions.csv
+python inference.py --weights weights/best.pt --source test_media/unseen/images --conf 0.25 --save-dir results/unseen --csv
+
+# training and evaluation (Colab T4; dataset from the Drive zip or Roboflow, see data/DATASET_CARD.md)
+python scripts/fix_data_yaml.py --dataset datasets/colorid-objects-v1
+python train.py --data datasets/colorid-objects-v1/data.yaml --model yolov8s.pt --epochs 40 --imgsz 640 --batch 16 --patience 50 --seed 0 --optimizer AdamW --lr0 0.0001 --freeze 10
+python evaluate.py --weights weights/best.pt --data datasets/colorid-objects-v1/data.yaml --split test
+```
 
 ## Results (v2)
 
-_TBD (B3, C5): metrics come only from `results/metrics/*.json` and `results/unseen/summary.json`._
+Detector (`weights/best.pt`, YOLOv8s, 40 epochs, Colab Tesla T4), from `results/metrics/metrics_{val,test}.json`:
+
+| Split | Precision | Recall | mAP50 | mAP50-95 | Inference (ms/img, T4) |
+|---|---|---|---|---|---|
+| val | 0.602 | 0.577 | 0.577 | 0.416 | 10.0 |
+| test | 0.599 | 0.579 | 0.540 | 0.377 | 10.1 |
+
+Unseen group-captured media (34 photos + 3 videos, 39 objects, laptop CPU), from `results/unseen/summary.json`:
+
+| Detection recall | False positives | Mean confidence | Color top-1 | Color top-2 | Midterm baseline | CPU ms/frame |
+|---|---|---|---|---|---|---|
+| 0.590 | 13 | 0.688 | 0.478 | 0.565 | 0.83 | 292.8 |
+
+The midterm's 0.83 comes from 6 hand-placed trials, so the two color numbers are not from the same test; see
+`docs/FINAL_DOCUMENTATION.md` §7.4 for the comparison and §8 for limitations.
 
 ## Repository layout
 

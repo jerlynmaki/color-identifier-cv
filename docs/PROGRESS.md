@@ -22,6 +22,6 @@ Each dev edits **only their own rows** (ai/CLAUDE.md §2). Status: `todo` | `in 
 | C6 | Dev C | (Optional) v2 web demo | todo | | |
 | D1 | Dev D | Repo scaffold, ai/ folder, AI-free commit checks, CI, contracts, branches | done | 2026-12-18 | Scaffold + ai/ + commit-msg hook + CI on `dev-d/docs`; merge to main pending |
 | D2 | Dev D | Documentation skeleton + video storyboard | done | 2026-12-18 | Skeleton (10 sections, sources named), storyboard 19:30, members + roles filled |
-| D3 | Dev D | Merge streams + assemble final documentation | todo | | |
+| D3 | Dev D | Merge streams + assemble final documentation | done | 2026-12-19 | A/B/C PRs already merged to main (#14–#18); `FINAL_DOCUMENTATION.md` §1–10 filled from 01/02/03 sections + results JSONs (38 numbers cross-checked, 0 differ), 15 figures in `docs/assets/`, PDF 12 pages (Edge print-to-PDF, no pandoc/LaTeX here); README quick start + results + links; verify_contracts all: 97 PASS, 2 WARN (D4/D5 stubs), 0 FAIL; 104 tests pass. **Pending:** Figma frame + midterm UI screenshot in §3.1 (Figma MCP export rate-limited), video link (D4), date (D5) |
 | D4 | Dev D | Full video script + recording/upload checklist | todo | | |
 | D5 | Dev D | Rubric self-check + release | todo | | |
