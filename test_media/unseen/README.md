@@ -60,4 +60,22 @@ The check needs the A2 dataset unzipped at `datasets/colorid-objects-v1/` (Drive
 
 | Who | Device | Media |
 |---|---|---|
-| _to fill_ | | |
+| Krischelle Ann M. Mernilo | VIVO V50 5G Lite (rear camera) | all 34 photos and all 3 videos (1280×720, 30 fps), 2026-12-19 |
+
+Photos are shot at 3072×4096 and committed downscaled to 1600 px on the long side (JPEG q92), which keeps the repo small. YOLOv8 resizes to 640 px anyway. The full-resolution originals go on the team Drive (link: _to add_).
+
+## 5. Set notes
+
+- One physical object per class, each shot in three settings: `img_001`–`008` outdoor porch (daylight), `img_009`–`016` living room (warm indoor), `img_017`–`024` kitchen (dim), in the order bottle, cup, book, cell phone, backpack, handbag, umbrella, teddy bear.
+- Stand-ins (the original midterm objects are unavailable; compare against the midterm report figures):
+
+  | File | Object | Stands in for | Midterm report | expected_class | expected color |
+  |---|---|---|---|---|---|
+  | `img_025` | orange liquid in a glass vase | orange vitamin box (failure 1) | Fig. 5: Khaki 36.5% | none (vase) | Orange |
+  | `img_027` | navy PEAK jacket with logo | navy logo + dark blue read as Black (failures 2, 3) | Fig. 2: Pink 47% / Purple 37% / Blue 16% | none (clothing) | Blue |
+  | `img_026` | transparent Garnier micellar bottle | transparent blue bottle (failure 4) | Fig. 3: Cyan 71% / Blue 29% | bottle | Blue (Cyan ok) |
+  | `img_028` | black A4Tech mouse | midterm **success** re-test | Fig. 4: Black 100% | none (mouse) | Black |
+
+- Out-of-distribution rows (`expected_class=none` with a real color, note `out-of-distribution class – expected miss`): `img_025`, `img_027`, `img_028`. The detector should miss them; their colors are scored in `regression/cases.csv` (Step C2).
+- `also_ok=<Family>` at the start of `notes` lists a second color the scorer accepts (Garnier bottle and phone case: Cyan).
+- Negatives: `img_029`–`031`. Multi-object scenes: `img_032`–`034` and all three videos.

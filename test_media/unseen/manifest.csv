@@ -1,1 +1,46 @@
 file,media_type,lighting,expected_class,expected_color_family,is_midterm_failure_case,notes
+test_media/unseen/images/img_001.jpg,image,daylight,bottle,Purple,no,"lavender steel water bottle; outdoor covered porch, afternoon"
+test_media/unseen/images/img_002.jpg,image,daylight,cup,White,no,"cream mug with brown drip glaze; Beige/Brown also plausible; outdoor covered porch, afternoon"
+test_media/unseen/images/img_003.jpg,image,daylight,book,Pink,no,"magenta book cover with large black silhouette; outdoor covered porch, afternoon"
+test_media/unseen/images/img_004.jpg,image,daylight,cell phone,Green,no,"also_ok=Cyan; teal-green floral phone case; outdoor covered porch, afternoon"
+test_media/unseen/images/img_005.jpg,image,daylight,backpack,Black,no,"black backpack with white bunny print; outdoor covered porch, afternoon"
+test_media/unseen/images/img_006.jpg,image,daylight,handbag,Brown,no,"tan leather flap with plaid fabric body; outdoor covered porch, afternoon"
+test_media/unseen/images/img_007.jpg,image,daylight,umbrella,Red,no,"folded crimson umbrella; outdoor covered porch, afternoon"
+test_media/unseen/images/img_008.jpg,image,daylight,teddy bear,Black,no,"plush doll, black hair and dark dress; outdoor covered porch, afternoon"
+test_media/unseen/images/img_009.jpg,image,warm_indoor,bottle,Purple,no,"lavender steel water bottle; living room, warm cast"
+test_media/unseen/images/img_010.jpg,image,warm_indoor,cup,White,no,"cream mug with brown drip glaze; Beige/Brown also plausible; living room, warm cast"
+test_media/unseen/images/img_011.jpg,image,warm_indoor,book,Pink,no,"magenta book cover with large black silhouette; living room, warm cast"
+test_media/unseen/images/img_012.jpg,image,warm_indoor,cell phone,Green,no,"also_ok=Cyan; teal-green floral phone case; living room, warm cast"
+test_media/unseen/images/img_013.jpg,image,warm_indoor,backpack,Black,no,"black backpack with white bunny print; living room, warm cast"
+test_media/unseen/images/img_014.jpg,image,warm_indoor,handbag,Brown,no,"tan leather flap with plaid fabric body; living room, warm cast"
+test_media/unseen/images/img_015.jpg,image,warm_indoor,umbrella,Red,no,"folded crimson umbrella; living room, warm cast"
+test_media/unseen/images/img_016.jpg,image,warm_indoor,teddy bear,Black,no,"plush doll, black hair and dark dress; living room, warm cast"
+test_media/unseen/images/img_017.jpg,image,dim,bottle,Purple,no,"lavender steel water bottle; kitchen, low light"
+test_media/unseen/images/img_018.jpg,image,dim,cup,White,no,"cream mug with brown drip glaze; Beige/Brown also plausible; kitchen, low light"
+test_media/unseen/images/img_019.jpg,image,dim,book,Pink,no,"magenta book cover with large black silhouette; kitchen, low light"
+test_media/unseen/images/img_020.jpg,image,dim,cell phone,Green,no,"also_ok=Cyan; teal-green floral phone case; kitchen, low light"
+test_media/unseen/images/img_021.jpg,image,dim,backpack,Black,no,"black backpack with white bunny print; kitchen, low light"
+test_media/unseen/images/img_022.jpg,image,dim,handbag,Brown,no,"tan leather flap with plaid fabric body; kitchen, low light"
+test_media/unseen/images/img_023.jpg,image,dim,umbrella,Red,no,"folded crimson umbrella; kitchen, low light"
+test_media/unseen/images/img_024.jpg,image,dim,teddy bear,Black,no,"plush doll, black hair and dark dress; kitchen, low light"
+test_media/unseen/images/img_025.jpg,image,warm_indoor,none,Orange,yes,"out-of-distribution class – expected miss; orange liquid in a glass vase (vase is not a class); stand-in for the midterm orange vitamin box (Fig. 5, Khaki 36.5% under warm light)"
+test_media/unseen/images/img_026.jpg,image,mixed,bottle,Blue,yes,"also_ok=Cyan; transparent body; color from blue cap/label; Cyan also acceptable; Garnier micellar bottle, stand-in for the midterm transparent blue bottle (Fig. 3, Cyan 71% + Blue 29%)"
+test_media/unseen/images/img_027.jpg,image,mixed,none,Blue,yes,"out-of-distribution class – expected miss; navy with shaded folds; red/white logo and stripes are acceptable secondary colors; navy PEAK jacket (clothing is not a class), stand-in for the midterm navy logo (Fig. 2, Pink 47% / Purple 37% / Blue 16%) and for dark blue read as Black"
+test_media/unseen/images/img_028.jpg,image,mixed,none,Black,no,"out-of-distribution class – expected miss; re-test of midterm success case; black A4Tech mouse (mouse is not a class), midterm Fig. 4 Black 100%"
+test_media/unseen/images/img_029.jpg,image,mixed,none,none,no,negative: advent wreath with candles
+test_media/unseen/images/img_030.jpg,image,mixed,none,none,no,negative: covered TV on stand
+test_media/unseen/images/img_031.jpg,image,warm_indoor,none,none,no,negative: artificial flower basket
+test_media/unseen/images/img_032.jpg,image,mixed,bottle,Purple,no,lavender steel water bottle; multi-object scene
+test_media/unseen/images/img_032.jpg,image,mixed,cup,White,no,cream mug with brown drip glaze; Beige/Brown also plausible; multi-object scene
+test_media/unseen/images/img_032.jpg,image,mixed,teddy bear,Black,no,"plush doll, black hair and dark dress; multi-object scene"
+test_media/unseen/images/img_033.jpg,image,warm_indoor,handbag,Brown,no,"tan leather flap with plaid fabric body; multi-object scene, book overlaps bag"
+test_media/unseen/images/img_033.jpg,image,warm_indoor,book,Pink,no,"magenta book cover with large black silhouette; multi-object scene, book overlaps bag"
+test_media/unseen/images/img_034.jpg,image,warm_indoor,backpack,Black,no,"black backpack with white bunny print; multi-object scene, umbrella occludes backpack"
+test_media/unseen/images/img_034.jpg,image,warm_indoor,umbrella,Red,no,"folded crimson umbrella; multi-object scene, umbrella occludes backpack"
+test_media/unseen/videos/vid_01.mp4,video,mixed,cup,White,no,"cream mug with brown drip glaze; Beige/Brown also plausible; tabletop, objects moved by hand one at a time"
+test_media/unseen/videos/vid_01.mp4,video,mixed,teddy bear,Black,no,"plush doll, black hair and dark dress; tabletop, objects moved by hand one at a time"
+test_media/unseen/videos/vid_01.mp4,video,mixed,bottle,Purple,no,"lavender steel water bottle; tabletop, objects moved by hand one at a time"
+test_media/unseen/videos/vid_02.mp4,video,warm_indoor,backpack,Black,no,"black backpack with white bunny print; umbrella slides across backpack, slow pan"
+test_media/unseen/videos/vid_02.mp4,video,warm_indoor,umbrella,Red,no,"folded crimson umbrella; umbrella slides across backpack, slow pan"
+test_media/unseen/videos/vid_03.mp4,video,warm_indoor,handbag,Brown,no,tan leather flap with plaid fabric body; slow pan from bag to book
+test_media/unseen/videos/vid_03.mp4,video,warm_indoor,book,Pink,no,magenta book cover with large black silhouette; slow pan from bag to book

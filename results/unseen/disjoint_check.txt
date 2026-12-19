@@ -1,0 +1,121 @@
+Unseen-vs-training disjointness check (scripts/check_unseen_disjoint.py, Step C4)
+Command: python scripts/check_unseen_disjoint.py 
+
+Training images hashed: 1591 (datasets/colorid-objects-v1/{train,valid,test}/images)
+Unseen items hashed: 34 images + 54 video frames from 3 videos (1 frame / 1 s), each also mirrored
+Near-duplicate rule: Hamming distance <= 5 of 64 bits
+
+distance  unseen item                                                   nearest training image
+      18  test_media/unseen/images/img_001.jpg                          datasets/colorid-objects-v1/train/images/000000121472_jpg.rf.512c55602163e461186515b151650418.jpg
+      18  test_media/unseen/images/img_002.jpg                          datasets/colorid-objects-v1/train/images/000000460364_jpg.rf.fd87022a6f0a099c32aeaf3dd77667be.jpg
+      18  test_media/unseen/images/img_003.jpg                          datasets/colorid-objects-v1/train/images/000000282771_jpg.rf.41e566c42c3ffce7d417714dde17487f.jpg
+      18  test_media/unseen/images/img_004.jpg                          datasets/colorid-objects-v1/train/images/000000259198_jpg.rf.2fd849892136af2aa987141a28292b85.jpg
+      20  test_media/unseen/images/img_005.jpg                          datasets/colorid-objects-v1/train/images/000000311612_jpg.rf.7cb2da4b7ebfaab98097603790089f88.jpg
+      22  test_media/unseen/images/img_006.jpg                          datasets/colorid-objects-v1/train/images/000000057508_jpg.rf.38962a995dd15252d6d96eba0f3e8a7d.jpg
+      20  test_media/unseen/images/img_007.jpg                          datasets/colorid-objects-v1/train/images/000000052497_jpg.rf.e7d638b0f6270567854851391fc86fa1.jpg
+      18  test_media/unseen/images/img_008.jpg                          datasets/colorid-objects-v1/train/images/000000004331_jpg.rf.750cdfa2f5f0ed0559ba65b93113aa3f.jpg
+      18  test_media/unseen/images/img_009.jpg                          datasets/colorid-objects-v1/train/images/000000109488_jpg.rf.65e4a70b0a9ac90b275601dec6ab74f1.jpg
+      20  test_media/unseen/images/img_010.jpg                          datasets/colorid-objects-v1/train/images/000000141520_jpg.rf.8a9e3fbc4ac2387cc8d4a2fd4fcc27aa.jpg
+      18  test_media/unseen/images/img_011.jpg                          datasets/colorid-objects-v1/train/images/000000176571_jpg.rf.57bf54bcafdb5c010c82d3e727036d6b.jpg
+      14  test_media/unseen/images/img_012.jpg                          datasets/colorid-objects-v1/train/images/000000226660_jpg.rf.af7d2b537396cf9de4150126031503e6.jpg
+      18  test_media/unseen/images/img_013.jpg                          datasets/colorid-objects-v1/train/images/000000326601_jpg.rf.3aba6f7dee698ec066d53c26aa1d39ce.jpg
+      16  test_media/unseen/images/img_014.jpg                          datasets/colorid-objects-v1/train/images/000000091040_jpg.rf.17069cd877e68e93d54d8e3a41ba6059.jpg
+      18  test_media/unseen/images/img_015.jpg                          datasets/colorid-objects-v1/train/images/000000425805_jpg.rf.8581153996b620e085c8c551ced94cda.jpg
+      18  test_media/unseen/images/img_016.jpg                          datasets/colorid-objects-v1/valid/images/000000377235_jpg.rf.174db76064971e522cb33c881b1e62e9.jpg
+      20  test_media/unseen/images/img_017.jpg                          datasets/colorid-objects-v1/train/images/000000114479_jpg.rf.247e1fcbe569782a7a3c05fd046434ad.jpg
+      20  test_media/unseen/images/img_018.jpg                          datasets/colorid-objects-v1/train/images/000000045989_jpg.rf.9df7a733226a55a9301051e9a5dec639.jpg
+      18  test_media/unseen/images/img_019.jpg                          datasets/colorid-objects-v1/train/images/000000155194_jpg.rf.956375d429d5cfacc4c292855cdd8a38.jpg
+      16  test_media/unseen/images/img_020.jpg                          datasets/colorid-objects-v1/train/images/000000376972_jpg.rf.e59fd7d4c793d6fda15e80a9aff123a9.jpg
+      18  test_media/unseen/images/img_021.jpg                          datasets/colorid-objects-v1/train/images/000000442872_jpg.rf.1322487ab70019c8729a033e7b3c11ca.jpg
+      16  test_media/unseen/images/img_022.jpg                          datasets/colorid-objects-v1/train/images/000000128518_jpg.rf.4d09eb5ea7ea2629191f427d90778f49.jpg
+      12  test_media/unseen/images/img_023.jpg                          datasets/colorid-objects-v1/train/images/000000546643_jpg.rf.274451d14b8abd021dddfe7c5fbbd0db.jpg
+      18  test_media/unseen/images/img_024.jpg                          datasets/colorid-objects-v1/train/images/000000181330_jpg.rf.e59e3f8038db75be27c91d71e0fb563c.jpg
+      18  test_media/unseen/images/img_025.jpg                          datasets/colorid-objects-v1/train/images/000000437736_jpg.rf.562d3b153ba12c99792ff2f4b0290506.jpg
+      18  test_media/unseen/images/img_026.jpg                          datasets/colorid-objects-v1/train/images/000000078871_jpg.rf.a39bd74307542c5ac50978864c4cd67d.jpg
+      16  test_media/unseen/images/img_027.jpg                          datasets/colorid-objects-v1/train/images/000000511249_jpg.rf.d9c74420b34c626d31af1e5944b97b8c.jpg
+      18  test_media/unseen/images/img_028.jpg                          datasets/colorid-objects-v1/train/images/000000282771_jpg.rf.41e566c42c3ffce7d417714dde17487f.jpg
+      14  test_media/unseen/images/img_029.jpg                          datasets/colorid-objects-v1/train/images/000000483952_jpg.rf.25eec35d417f3ed35285a0fb3b07b6d9.jpg
+      20  test_media/unseen/images/img_030.jpg                          datasets/colorid-objects-v1/train/images/000000079170_jpg.rf.10e603022970bc49d8ffb31eea5d7175.jpg
+      18  test_media/unseen/images/img_031.jpg                          datasets/colorid-objects-v1/train/images/000000096633_jpg.rf.5df085bdd639606755c12a1f56ec3313.jpg
+      16  test_media/unseen/images/img_032.jpg                          datasets/colorid-objects-v1/train/images/000000136245_jpg.rf.0ead17cbf8ab6ca97aa1b9ab79588201.jpg
+      20  test_media/unseen/images/img_033.jpg                          datasets/colorid-objects-v1/train/images/000000032491_jpg.rf.0628a59ef3ad2da191632aa4f6a733f4.jpg
+      20  test_media/unseen/images/img_034.jpg                          datasets/colorid-objects-v1/train/images/000000020671_jpg.rf.d790b5883baf61aa644bdc90a711246b.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame0                    datasets/colorid-objects-v1/train/images/000000299319_jpg.rf.a4129311c4b72af9595386c49caa94d2.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame30                   datasets/colorid-objects-v1/train/images/000000299319_jpg.rf.a4129311c4b72af9595386c49caa94d2.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame60                   datasets/colorid-objects-v1/train/images/000000028995_jpg.rf.d0183d06f07f0e88794594db4c5c5500.jpg
+      18  test_media/unseen/videos/vid_01.mp4#frame90                   datasets/colorid-objects-v1/valid/images/000000545806_jpg.rf.4687eaf27cb8b86f11c5e5314c916ceb.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame120                  datasets/colorid-objects-v1/train/images/000000531457_jpg.rf.95e74a5560a1094a25a316ce06bb8a42.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame150                  datasets/colorid-objects-v1/train/images/000000018267_jpg.rf.e2ed9cb07bee4762185c45eb9d0a30d9.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame180                  datasets/colorid-objects-v1/train/images/000000056455_jpg.rf.073f5e2aafdaf23a1554bc198c2ba397.jpg
+      18  test_media/unseen/videos/vid_01.mp4#frame210                  datasets/colorid-objects-v1/train/images/000000394535_jpg.rf.cd63a39dfe0c080cba8aab0403c2c48f.jpg
+      18  test_media/unseen/videos/vid_01.mp4#frame240                  datasets/colorid-objects-v1/train/images/000000208189_jpg.rf.c8624190a01a065434357efcf3aba9b7.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame270                  datasets/colorid-objects-v1/train/images/000000082731_jpg.rf.11da98ba24e7aa8aa944a40d036dcf14.jpg
+      18  test_media/unseen/videos/vid_01.mp4#frame300                  datasets/colorid-objects-v1/train/images/000000457214_jpg.rf.34f4fc3ebd7859d4d469e7781f71d02e.jpg
+      18  test_media/unseen/videos/vid_01.mp4#frame330                  datasets/colorid-objects-v1/valid/images/000000153710_jpg.rf.5ddd7d0d6e9b6503cfab2f9d84b584f4.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame360                  datasets/colorid-objects-v1/train/images/000000218775_jpg.rf.511d68545cdcbf8d35fdbe77419ea4b1.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame390                  datasets/colorid-objects-v1/train/images/000000488553_jpg.rf.5cc354d2c428ee2b97fe539346ae7653.jpg
+      18  test_media/unseen/videos/vid_01.mp4#frame420                  datasets/colorid-objects-v1/train/images/000000394535_jpg.rf.338c4a10f699919d3ce8591aa4cb755b.jpg
+      18  test_media/unseen/videos/vid_01.mp4#frame450                  datasets/colorid-objects-v1/train/images/000000121547_jpg.rf.06241a03a0318fc0feeda44b6416b27e.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame480                  datasets/colorid-objects-v1/train/images/000000114240_jpg.rf.57595b49dde11b01273adb55c3fb1ea2.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame510                  datasets/colorid-objects-v1/train/images/000000114240_jpg.rf.57595b49dde11b01273adb55c3fb1ea2.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame540                  datasets/colorid-objects-v1/train/images/000000056455_jpg.rf.073f5e2aafdaf23a1554bc198c2ba397.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame570                  datasets/colorid-objects-v1/train/images/000000056455_jpg.rf.073f5e2aafdaf23a1554bc198c2ba397.jpg
+      20  test_media/unseen/videos/vid_01.mp4#frame600                  datasets/colorid-objects-v1/train/images/000000114240_jpg.rf.57595b49dde11b01273adb55c3fb1ea2.jpg
+      18  test_media/unseen/videos/vid_02.mp4#frame0                    datasets/colorid-objects-v1/train/images/000000096633_jpg.rf.2a999e616a689c86cd71e6551b4bb438.jpg
+      18  test_media/unseen/videos/vid_02.mp4#frame30                   datasets/colorid-objects-v1/train/images/000000096633_jpg.rf.2a999e616a689c86cd71e6551b4bb438.jpg
+      18  test_media/unseen/videos/vid_02.mp4#frame60                   datasets/colorid-objects-v1/train/images/000000096633_jpg.rf.2a999e616a689c86cd71e6551b4bb438.jpg
+      18  test_media/unseen/videos/vid_02.mp4#frame90                   datasets/colorid-objects-v1/train/images/000000096633_jpg.rf.2a999e616a689c86cd71e6551b4bb438.jpg
+      20  test_media/unseen/videos/vid_02.mp4#frame120                  datasets/colorid-objects-v1/train/images/000000032491_jpg.rf.0628a59ef3ad2da191632aa4f6a733f4.jpg
+      20  test_media/unseen/videos/vid_02.mp4#frame150                  datasets/colorid-objects-v1/train/images/000000360110_jpg.rf.700d3ecb63e3bdbdfd9e90ba80201529.jpg
+      18  test_media/unseen/videos/vid_02.mp4#frame180                  datasets/colorid-objects-v1/train/images/000000032491_jpg.rf.930c0cc7489e0ade8d2efa9ef0e98ec5.jpg
+      18  test_media/unseen/videos/vid_02.mp4#frame210                  datasets/colorid-objects-v1/train/images/000000280464_jpg.rf.0fc40ac2e5fc8edf6c9fd1177dae0488.jpg
+      18  test_media/unseen/videos/vid_02.mp4#frame240                  datasets/colorid-objects-v1/train/images/000000141520_jpg.rf.8a9e3fbc4ac2387cc8d4a2fd4fcc27aa.jpg
+      18  test_media/unseen/videos/vid_02.mp4#frame270                  datasets/colorid-objects-v1/train/images/000000134712_jpg.rf.c40750ea28df3c5526222ed7a06cee29.jpg
+      16  test_media/unseen/videos/vid_02.mp4#frame300                  datasets/colorid-objects-v1/train/images/000000210564_jpg.rf.7f404c5c5d21eb32224b8a32f967570c.jpg
+      16  test_media/unseen/videos/vid_02.mp4#frame330                  datasets/colorid-objects-v1/train/images/000000210564_jpg.rf.7f404c5c5d21eb32224b8a32f967570c.jpg
+      16  test_media/unseen/videos/vid_02.mp4#frame360                  datasets/colorid-objects-v1/train/images/000000210564_jpg.rf.7f404c5c5d21eb32224b8a32f967570c.jpg
+      16  test_media/unseen/videos/vid_02.mp4#frame390                  datasets/colorid-objects-v1/train/images/000000210564_jpg.rf.7f404c5c5d21eb32224b8a32f967570c.jpg
+      16  test_media/unseen/videos/vid_02.mp4#frame420                  datasets/colorid-objects-v1/train/images/000000210564_jpg.rf.7f404c5c5d21eb32224b8a32f967570c.jpg
+      16  test_media/unseen/videos/vid_02.mp4#frame450                  datasets/colorid-objects-v1/train/images/000000210564_jpg.rf.7f404c5c5d21eb32224b8a32f967570c.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame0                    datasets/colorid-objects-v1/train/images/000000482801_jpg.rf.c3a2f8028e5bc0b9a7835c68e63523f8.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame30                   datasets/colorid-objects-v1/train/images/000000375201_jpg.rf.e4b4c7fa9a08fdcb2a6675a9592fed24.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame60                   datasets/colorid-objects-v1/train/images/000000482346_jpg.rf.b60e66b2f9a0bf2c56481f00d48652d4.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame90                   datasets/colorid-objects-v1/train/images/000000330426_jpg.rf.1167f4d140c3431c01e7d9461014eae4.jpg
+      20  test_media/unseen/videos/vid_03.mp4#frame120                  datasets/colorid-objects-v1/train/images/000000010176_jpg.rf.b298e23f901a839b754bef7f5d1acdd3.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame150                  datasets/colorid-objects-v1/train/images/000000247553_jpg.rf.c4a9c97c27e152169da2798368f18bd3.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame180                  datasets/colorid-objects-v1/train/images/000000218343_jpg.rf.04a73746c7ad0de5293d3ddf3cdecc1d.jpg
+      20  test_media/unseen/videos/vid_03.mp4#frame210                  datasets/colorid-objects-v1/train/images/000000031465_jpg.rf.43315bc9b80ccf0885f9a5d33d5c1bdd.jpg
+      16  test_media/unseen/videos/vid_03.mp4#frame240                  datasets/colorid-objects-v1/train/images/000000531457_jpg.rf.95e74a5560a1094a25a316ce06bb8a42.jpg
+      16  test_media/unseen/videos/vid_03.mp4#frame270                  datasets/colorid-objects-v1/train/images/000000157918_jpg.rf.940b2358cfc2c746493fe804af8340fb.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame300                  datasets/colorid-objects-v1/train/images/000000208189_jpg.rf.c8624190a01a065434357efcf3aba9b7.jpg
+      20  test_media/unseen/videos/vid_03.mp4#frame330                  datasets/colorid-objects-v1/train/images/000000208189_jpg.rf.c8624190a01a065434357efcf3aba9b7.jpg
+      20  test_media/unseen/videos/vid_03.mp4#frame360                  datasets/colorid-objects-v1/train/images/000000040998_jpg.rf.55b53a844966f41106ef1e6240c637e4.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame390                  datasets/colorid-objects-v1/train/images/000000393724_jpg.rf.090731c9a4facade496c997ea4d5c388.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame420                  datasets/colorid-objects-v1/train/images/000000068864_jpg.rf.6cbae991fd66c9b9d7d771e4725dd094.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame450                  datasets/colorid-objects-v1/train/images/000000284233_jpg.rf.1498b62263f699cc45a3b030e25a3bab.jpg
+      18  test_media/unseen/videos/vid_03.mp4#frame480                  datasets/colorid-objects-v1/train/images/000000347885_jpg.rf.e67ac9b334f093500f35d71672dd9102.jpg
+
+OK    0 of 88 unseen items within distance 5; closest distance 12, median 18
+OK    manifest schema: 45 rows, every required column filled and valid
+
+Coverage: 34 images, 3 videos, 39 ground-truth objects
+OK    images: 34 (target >= 30)
+OK    videos: 3 (target >= 2)
+OK    class 'bottle': 6 objects (target >= 3)
+OK    class 'cup': 5 objects (target >= 3)
+OK    class 'book': 5 objects (target >= 3)
+OK    class 'cell phone': 3 objects (target >= 3)
+OK    class 'backpack': 5 objects (target >= 3)
+OK    class 'handbag': 5 objects (target >= 3)
+OK    class 'umbrella': 5 objects (target >= 3)
+OK    class 'teddy bear': 5 objects (target >= 3)
+OK    lighting 'daylight': 8 files
+OK    lighting 'warm_indoor': 14 files
+OK    lighting 'dim': 8 files
+OK    lighting 'mixed': 7 files
+WARN  midterm failure-case files: 3 (target >= 4: vitamin box, dark blue item, navy logo shirt, glass bottle)
+OK    negative scenes (expected_class=none): 3
+OK    multi-object scenes: 6
+OK    out-of-distribution objects (expected miss, color scored in C2): 3 (img_025.jpg, img_027.jpg, img_028.jpg)
+
+RESULT: PASS (0 fail, 1 warn)

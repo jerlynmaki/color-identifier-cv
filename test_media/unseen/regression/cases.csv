@@ -1,1 +1,5 @@
 file,case,expected_family,target,x1,y1,x2,y2
+../images/img_027.jpg,fig2_navy_logo_jacket,Blue,dominant,0,300,1160,1560
+../images/img_026.jpg,fig3_transparent_bottle,Blue,dominant,300,100,1000,1500
+../images/img_028.jpg,fig4_black_mouse,Black,dominant,460,500,1020,1300
+../images/img_025.jpg,fig5_orange_vase,Orange,dominant,320,200,860,1560
