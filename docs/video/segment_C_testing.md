@@ -43,3 +43,4 @@ update the numbers here first.
 - Label the live demo on screen "Live, laptop CPU (AMD Ryzen 5 7535HS)".
 - If the live demo runs long, cut from 15:30–15:45 (the confidence histogram), not from the failures.
 - The webcam screenshot from Step C3 was not committed (it shows a group member). Record the live demo fresh.
+- **Optional web demo (Step C6), ≤ 25 s.** It is not in the 6:30 timing above. If the 19:00–19:30 buffer is free, or the live beat runs short, show `python web_final.py --weights weights/best.pt` in the browser: the Camera tab with the bottle (click **Speak color**), then the Upload tab with `img_001.jpg`. Narration: "We also built the camera-first screens from our Figma design as a small web app. It uses the same model and color pipeline. It can read the color aloud and copy its HEX code." Run it on `127.0.0.1`, since the webcam needs localhost.

@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Camera · Color Identifier v2{% endblock %}
+{% block style %}
+  .view { position: relative; background: #2b2723; border-radius: var(--radius); overflow: hidden; min-height: 360px; }
+  .view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .view video.mirror { transform: scaleX(-1); }
+  .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+  .status { position: absolute; left: 20px; top: 20px; display: flex; align-items: center; gap: 8px;
+            background: var(--pill); color: #fff; font-size: 13px; padding: 6px 12px; border-radius: 999px; z-index: 2; }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
+  .status.paused i { background: var(--paused); }
+  .toolbar { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 8px;
+             background: var(--surface); padding: 8px; border-radius: 999px; box-shadow: 0 6px 24px rgba(0,0,0,.18); z-index: 2; }
+  .msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+         color: #f1efe9; padding: 40px; z-index: 1; }
+  @media (max-width: 900px) {
+    .view { min-height: 62vh; }
+    .toolbar { bottom: 12px; gap: 4px; padding: 6px; max-width: calc(100% - 16px); overflow-x: auto; }
+    .toolbar .btn { padding: 0 10px; height: 34px; font-size: 13px; }
+  }
+{% endblock %}
+
+{% block body %}
+<main class="body">
+  <section class="view" id="view">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <div class="msg" id="msg">Starting the camera… allow access when the browser asks.</div>
+    <div class="status" id="status"><i></i><span id="statusText">Starting…</span></div>
+    <div class="toolbar">
+      <button class="btn" id="bFreeze" title="F">Freeze</button>
+      <button class="btn" id="bCalib" title="C">Calibrate white</button>
+      <button class="btn" id="bSwitch" title="S">Switch camera</button>
+      <button class="btn" id="bMirror" title="M">Mirror</button>
+      <button class="btn" id="bSave" title="P">Save</button>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <p class="eyebrow">Selected object</p>
+    <div id="sel"><h2 class="obj-title">No object detected</h2><p class="obj-sub">Point the camera at an object.</p></div>
+    <div class="actions">
+      <button class="btn primary" id="bSpeak">Speak color</button>
+      <button class="btn" id="bCopy">Copy HEX</button>
+    </div>
+    <hr class="divider">
+    <p class="eyebrow">In this frame</p>
+    <div id="items" style="margin-top:12px"><p class="empty">No objects.</p></div>
+    <p class="foot" id="foot">White balance: … · smoothing α {{ alpha }}</p>
+    {% if dev_weights %}<p class="dev-warn">Running with <code>{{ weights }}</code>, a development model. Results for the report use <code>weights/best.pt</code>.</p>{% endif %}
+  </aside>
+</main>
+{% endblock %}
+
+{% block script %}
+<script>
+const SEND_W = 640;            // frames are scaled to this width before upload
+const video = document.getElementById('video');
+const canvas = document.getElementById('overlay');
+const ctx = canvas.getContext('2d');
+const grab = document.createElement('canvas');
+const S = { stream: null, devices: [], devIdx: 0, mirror: false, frozen: false, calibrated: false,
+            dets: [], fw: 1, fh: 1, selTrack: null, selIdx: 0, fps: 0, last: 0, wb: '…', ms: 0, running: false };
+
+function setStatus() {
+  const st = document.getElementById('status');
+  st.classList.toggle('paused', S.frozen);
+  const n = S.dets.length, objs = `${n} object${n === 1 ? '' : 's'}`;
+  document.getElementById('statusText').textContent = S.frozen ? `Paused · ${objs}` : `Live · ${Math.round(S.fps)} FPS · ${objs}`;
+}
+
+function selected() {
+  if (!S.dets.length) return null;
+  if (S.selTrack !== null) {
+    const i = S.dets.findIndex(d => d.track_id === S.selTrack);
+    if (i >= 0) { S.selIdx = i; return S.dets[i]; }
+  }
+  S.selIdx = Math.min(S.selIdx, S.dets.length - 1);
+  if (S.selTrack !== null) S.selIdx = 0;   // tracked object left the frame: back to the most confident
+  return S.dets[S.selIdx];
+}
+
+function renderPanel() {
+  const d = selected();
+  document.getElementById('sel').innerHTML = d
+    ? `<h2 class="obj-title">${esc(cap(d.class_name))}</h2>
+       <p class="obj-sub">Detected as “${esc(d.class_name)}” · ${Math.round(d.conf * 100)}% confident</p>${colorBlock(d)}`
+    : '<h2 class="obj-title">No object detected</h2><p class="obj-sub">Point the camera at an object.</p>';
+  document.getElementById('items').innerHTML = itemList(S.dets, d ? S.selIdx : -1);
+  document.getElementById('foot').textContent = `White balance: ${S.wb} · smoothing α {{ alpha }} · server ${Math.round(S.ms)} ms/frame`;
+}
+
+/* Where the video is drawn inside the view (object-fit: contain). */
+function videoRect() {
+  const cw = canvas.clientWidth, ch = canvas.clientHeight;
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const s = Math.min(cw / vw, ch / vh), w = vw * s, h = vh * s;
+  return { x: (cw - w) / 2, y: (ch - h) / 2, w, h };
+}
+
+function boxToView(b, r) {
+  let x1 = r.x + b[0] / S.fw * r.w, x2 = r.x + b[2] / S.fw * r.w;
+  if (S.mirror) { const m1 = r.x + r.w - (x2 - r.x), m2 = r.x + r.w - (x1 - r.x); x1 = m1; x2 = m2; }
+  return [x1, r.y + b[1] / S.fh * r.h, x2, r.y + b[3] / S.fh * r.h];
+}
+
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+
+/* Figma overlay: yellow rounded boxes, then yellow label chips with a dot of the dominant color. */
+function drawOverlay(c, r, scale = 1, areaW = canvas.clientWidth) {
+  c.lineJoin = 'round';
+  S.dets.forEach((d, i) => {
+    const [x1, y1, x2, y2] = boxToView(d.bbox, r);
+    c.strokeStyle = '#FACC15'; c.lineWidth = (i === S.selIdx ? 5 : 3) * scale;
+    roundRect(c, x1, y1, x2 - x1, y2 - y1, 6 * scale); c.stroke();
+  });
+  c.font = `700 ${14 * scale}px Inter, "Segoe UI", system-ui, sans-serif`; c.textBaseline = 'middle';
+  const placed = [];
+  S.dets.forEach(d => {
+    const [x1, y1] = boxToView(d.bbox, r);
+    const pad = 8 * scale, dot = 10 * scale, gap = 6 * scale, ch = 24 * scale;
+    const cw = pad * 2 + dot + gap + c.measureText(d.label).width;
+    const cx = Math.min(Math.max(0, x1), Math.max(0, areaW - cw));
+    let cy = y1 - ch - 6 * scale;
+    if (cy < 0) cy = y1 + 4 * scale;
+    while (placed.some(p => cx < p[2] && cx + cw > p[0] && cy < p[3] && cy + ch > p[1])) cy -= ch + 2 * scale;
+    if (cy < 0) cy = y1 + 4 * scale;
+    placed.push([cx, cy, cx + cw, cy + ch]);
+    c.fillStyle = '#FACC15'; roundRect(c, cx, cy, cw, ch, 4 * scale); c.fill();
+    c.beginPath(); c.arc(cx + pad + dot / 2, cy + ch / 2, dot / 2, 0, Math.PI * 2);
+    c.fillStyle = d.unknown ? '#a0a0a0' : d.colors[0].hex; c.fill();
+    c.lineWidth = 1; c.strokeStyle = '#171717'; c.stroke();
+    c.fillStyle = '#171717'; c.fillText(d.label, cx + pad + dot + gap, cy + ch / 2 + 1);
+  });
+}
+
+function redraw() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  if (video.videoWidth) drawOverlay(ctx, videoRect());
+}
+
+function captureBlob(maxW, quality = 0.8) {
+  const s = Math.min(1, maxW / video.videoWidth);
+  grab.width = Math.round(video.videoWidth * s); grab.height = Math.round(video.videoHeight * s);
+  grab.getContext('2d').drawImage(video, 0, 0, grab.width, grab.height);   // never mirrored: colors and boxes use the raw frame
+  return new Promise(res => grab.toBlob(b => res({ blob: b, w: grab.width, h: grab.height }), 'image/jpeg', quality));
+}
+
+async function post(url, blob) {
+  const fd = new FormData();
+  if (blob) fd.append('frame', blob, 'frame.jpg');
+  const r = await fetch(url, { method: 'POST', body: fd });
+  const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+async function loop() {
+  if (S.running) return;
+  S.running = true;
+  while (S.stream) {
+    if (S.frozen || !video.videoWidth) { await new Promise(r => setTimeout(r, 100)); continue; }
+    try {
+      const { blob } = await captureBlob(SEND_W);
+      const j = await post('/api/frame', blob);
+      if (S.frozen) continue;                 // keep the frozen boxes
+      S.dets = j.detections; S.fw = j.width; S.fh = j.height; S.wb = j.wb; S.ms = j.server_ms;
+      const now = performance.now();
+      if (S.last) { const f = 1000 / (now - S.last); S.fps = S.fps ? 0.8 * S.fps + 0.2 * f : f; }
+      S.last = now;
+      setStatus(); renderPanel(); redraw();
+    } catch (e) {
+      document.getElementById('statusText').textContent = `Error: ${e.message}`;
+      await new Promise(r => setTimeout(r, 1000));
+    }
+  }
+  S.running = false;
+}
+
+async function startCamera() {
+  const msg = document.getElementById('msg');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.textContent = 'This browser cannot open the camera here. Use http://127.0.0.1 or localhost (browsers allow the camera only on localhost or HTTPS).';
+    return;
+  }
+  if (S.stream) S.stream.getTracks().forEach(t => t.stop());
+  S.stream = null;
+  const dev = S.devices[S.devIdx];
+  const constraints = { audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 },
+                                                ...(dev ? { deviceId: { exact: dev.deviceId } } : {}) } };
+  try {
+    S.stream = await navigator.mediaDevices.getUserMedia(constraints);
+  } catch (e) {
+    msg.textContent = `Camera not available (${e.name}). Allow camera access, or use the Upload tab.`;
+    return;
+  }
+  video.srcObject = S.stream;
+  await video.play();
+  msg.style.display = 'none';
+  if (!S.devices.length) S.devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  S.fps = 0; S.last = 0;
+  loop();
+}
+
+/* Toolbar */
+const bFreeze = document.getElementById('bFreeze'), bCalib = document.getElementById('bCalib'),
+      bMirror = document.getElementById('bMirror');
+function freeze() {
+  S.frozen = !S.frozen; bFreeze.classList.toggle('on', S.frozen);
+  if (S.frozen) video.pause(); else { video.play(); S.last = 0; }
+  setStatus();
+}
+async function calibrate() {
+  try {
+    if (S.calibrated) {
+      const j = await post('/api/calibrate?clear=1', null); S.calibrated = false; S.wb = j.wb; toast('White calibration cleared');
+    } else {
+      if (!video.videoWidth) return;
+      const { blob } = await captureBlob(1280, 0.92);
+      const j = await post('/api/calibrate', blob); S.calibrated = true; S.wb = j.wb; toast('White calibrated on this frame');
+    }
+  } catch (e) { toast(e.message); }
+  bCalib.classList.toggle('on', S.calibrated); renderPanel();
+}
+async function switchCamera() {
+  if (S.devices.length < 2) { toast('Only one camera found'); return; }
+  S.devIdx = (S.devIdx + 1) % S.devices.length;
+  S.dets = []; S.selTrack = null;
+  await post('/api/reset', null).catch(() => {});
+  await startCamera();
+  toast(S.devices[S.devIdx].label || `Camera ${S.devIdx + 1}`);
+}
+function mirror() {
+  S.mirror = !S.mirror; bMirror.classList.toggle('on', S.mirror);
+  video.classList.toggle('mirror', S.mirror); redraw();
+}
+function save() {
+  if (!video.videoWidth) return;
+  const w = video.videoWidth, h = video.videoHeight, out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  const c = out.getContext('2d');
+  if (S.mirror) { c.translate(w, 0); c.scale(-1, 1); }
+  c.drawImage(video, 0, 0, w, h);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  drawOverlay(c, { x: 0, y: 0, w, h }, Math.max(1, h / 720), w);
+  const a = document.createElement('a');
+  a.download = `colorid_${new Date().toISOString().replace(/[:.]/g, '-')}.png`;
+  a.href = out.toDataURL('image/png'); a.click();
+}
+bFreeze.onclick = freeze; bCalib.onclick = calibrate; bMirror.onclick = mirror;
+document.getElementById('bSwitch').onclick = switchCamera;
+document.getElementById('bSave').onclick = save;
+document.getElementById('bSpeak').onclick = () => speakColor(selected());
+document.getElementById('bCopy').onclick = () => copyHex(selected());
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  ({ f: freeze, c: calibrate, s: switchCamera, m: mirror, p: save })[k]?.();
+});
+
+/* Click a box (or a list row) to select that object. */
+function pick(i) { S.selIdx = i; S.selTrack = S.dets[i]?.track_id ?? null; renderPanel(); redraw(); }
+canvas.addEventListener('click', e => {
+  const r = videoRect(), rect = canvas.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;
+  let best = -1, area = Infinity;
+  S.dets.forEach((d, i) => {
+    const [x1, y1, x2, y2] = boxToView(d.bbox, r);
+    if (px >= x1 && px <= x2 && py >= y1 && py <= y2 && (x2 - x1) * (y2 - y1) < area) { best = i; area = (x2 - x1) * (y2 - y1); }
+  });
+  if (best >= 0) pick(best);
+});
+document.getElementById('items').addEventListener('click', e => {
+  const row = e.target.closest('.item'); if (row) pick(+row.dataset.i);
+});
+window.addEventListener('resize', redraw);
+
+post('/api/reset', null).catch(() => {}).finally(startCamera);
+</script>
+{% endblock %}

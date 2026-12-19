@@ -149,3 +149,113 @@ def test_end_to_end_smoke(tmp_path: Path) -> None:
     assert (tmp_path / "inference_run.json").exists()
     with (tmp_path / "predictions.csv").open(newline="", encoding="utf-8") as f:
         assert csv.DictReader(f).fieldnames == CSV_COLUMNS
+
+
+# ----------------------------------------------------------------------------- web_final.py (Step C6)
+class _StubEngine:
+    """Stands in for web_final.Engine: returns the `scene` detection, no model needed."""
+
+    weights = "weights/best.pt"
+    wb_label = "gray-world"
+    class_names = ["bottle", "cup"]
+    gains = None
+
+    def analyze(self, frame: np.ndarray, *, live: bool) -> tuple[list[Detection], float]:
+        img, dets = scene()
+        return dets, 1.0
+
+    def reset_live(self) -> None:
+        pass
+
+    def calibrate(self, frame: np.ndarray | None) -> bool:
+        return frame is None or bool(frame.mean() > 0)
+
+
+@pytest.fixture
+def web_client():  # noqa: ANN201 - Flask test client
+    pytest.importorskip("flask")
+    import web_final  # noqa: PLC0415
+
+    app = web_final.create_app(_StubEngine())  # type: ignore[arg-type]
+    app.testing = True
+    return app.test_client()
+
+
+def _png_bytes() -> bytes:
+    import cv2  # noqa: PLC0415
+
+    ok, buf = cv2.imencode(".png", scene()[0])
+    assert ok
+    return buf.tobytes()
+
+
+def test_web_pages_render(web_client) -> None:  # noqa: ANN001
+    assert web_client.get("/").status_code == 302
+    for path, text in [("/camera", b"Calibrate white"), ("/upload", b"Choose file"), ("/learn", b"How the tool works")]:
+        r = web_client.get(path)
+        assert r.status_code == 200 and text in r.data
+        assert b"Color Identifier" in r.data and b"v2 \xc2\xb7 YOLOv8" in r.data
+
+
+def test_web_upload_returns_annotated_image_and_figma_labels(web_client) -> None:  # noqa: ANN001
+    import io  # noqa: PLC0415
+
+    r = web_client.post("/api/upload", data={"file": (io.BytesIO(_png_bytes()), "IMG_0412.png")},
+                        content_type="multipart/form-data")
+    assert r.status_code == 200, r.json
+    j = r.json
+    assert j["file"] == "IMG_0412.png" and j["image"].startswith("data:image/jpeg;base64,")
+    d = j["detections"][0]
+    assert d["label"].startswith("box 0.91 · ") and d["colors"][0]["family"] == "Orange"
+    assert set(d["colors"][0]) == {"family", "shade", "percent", "hex", "rgb"}
+
+
+def test_web_upload_rejects_video_and_garbage(web_client) -> None:  # noqa: ANN001
+    import io  # noqa: PLC0415
+
+    r = web_client.post("/api/upload", data={"file": (io.BytesIO(b"x"), "clip.mp4")},
+                        content_type="multipart/form-data")
+    assert r.status_code == 415 and "JPG or PNG" in r.json["error"]
+    r = web_client.post("/api/upload", data={"file": (io.BytesIO(b"not an image"), "a.png")},
+                        content_type="multipart/form-data")
+    assert r.status_code == 400
+
+
+def test_web_live_frame_and_calibrate(web_client) -> None:  # noqa: ANN001
+    import io  # noqa: PLC0415
+
+    r = web_client.post("/api/frame", data={"frame": (io.BytesIO(_png_bytes()), "f.jpg")},
+                        content_type="multipart/form-data")
+    assert r.status_code == 200 and r.json["width"] == 640 and len(r.json["detections"]) == 1
+    assert web_client.post("/api/frame", data=b"").status_code == 400
+    assert web_client.post("/api/calibrate?clear=1").json["calibrated"] is False
+    assert web_client.post("/api/reset").json["ok"] is True
+
+
+def test_web_missing_weights_exit_code(capsys: pytest.CaptureFixture[str]) -> None:
+    pytest.importorskip("flask")
+    import web_final  # noqa: PLC0415
+
+    assert web_final.main(["--weights", "weights/does_not_exist.pt"]) == 2
+    assert "weights file not found" in capsys.readouterr().err
+
+
+def test_web_upload_end_to_end_best_pt() -> None:
+    """Real Engine + weights/best.pt on a bundled image (skips when the weights are not present)."""
+    pytest.importorskip("flask")
+    pytest.importorskip("ultralytics")
+    if not (ROOT / "weights" / "best.pt").exists():
+        pytest.skip("weights/best.pt not present")
+    import io  # noqa: PLC0415
+
+    import web_final  # noqa: PLC0415
+
+    engine = web_final.Engine(str(ROOT / "weights" / "best.pt"), device="cpu")
+    engine.check_weights()
+    assert len(engine.class_names) == 8
+    client = web_final.create_app(engine).test_client()
+    r = client.post("/api/upload", data={"file": (io.BytesIO(SAMPLE.read_bytes()), SAMPLE.name)},
+                    content_type="multipart/form-data")
+    assert r.status_code == 200, r.json
+    assert r.json["image"].startswith("data:image/jpeg;base64,")
+    assert b"bottle" in client.get("/learn").data
