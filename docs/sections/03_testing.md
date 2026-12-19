@@ -270,3 +270,28 @@ Differences, and why:
 | "Save" (not specified) | saves a PNG snapshot of the full view to `<save-dir>/annotated/` | |
 
 For still images the pill reads `<n> objects`, and for videos it reads `Video · <fps> FPS · <n> objects`.
+
+## Optional v2 web demo (Step C6)
+
+`web_final.py` is a local Flask version of the three Figma desktop screens: **Camera** ("A1 · Daylight (Light)"), **Upload** ("A1 · Upload (Desktop)") and **Learn** ("A1 · Learn (Desktop)"). It reuses the `inference.py` functions (`load_model`, `detect`, `add_colors`, `annotate`, `format_label`), so the classes, confidences and colors are the same as in the tests above. For example, uploading `img_001.jpg` gives `bottle 0.72 · Purple 93%`, the same as its row in `results/unseen/predictions.csv`.
+
+```bash
+python web_final.py --weights weights/best.pt --port 5000   # then open http://127.0.0.1:5000
+```
+
+- **Camera:** the browser's webcam sends one frame at a time (scaled to 640 px wide) to `/api/frame`. The server runs ByteTrack plus the per-track EMA (α = 0.25), and the page draws the overlay: yellow boxes, label chips, the status pill, the toolbar (Freeze, Calibrate white, Switch camera, Mirror, Save; keys F/C/S/M/P) and the "Selected object" panel with **Speak color** (browser text-to-speech) and **Copy HEX**. Click a box or a list row to select an object. In our check on the test laptop's CPU it ran at about 5 FPS (150–190 ms per frame on the server), like the OpenCV window in C3.
+- **Upload:** a JPG/PNG (≤ 16 MB) goes to `/api/upload` and comes back annotated by `inference.annotate`, with the color rows of every detected object, **Download result**, and a "Recent results" grid kept in the browser tab (last 6).
+- **Learn:** the Figma text on color vision deficiency and the four pipeline steps, plus the class list read from the loaded weights.
+
+Differences from the Figma, and why:
+| Figma | Web demo | Reason |
+|---|---|---|
+| Dropzone: "JPG, PNG or MP4" | JPG or PNG only; a video gets a clear error that points to `inference.py` | video needs per-frame tracking and an encoded output, which `inference.py --track` already does |
+| Upload results are thumbnails only | the latest annotated image is also shown large above "Recent results" | the thumbnails are too small to read the labels |
+| "Fixed from midterm" note written for the selected object (e.g. the navy shirt) | the same box, but with a general "Improved since the midterm" text | the app cannot tell which midterm failure an upload matches |
+| Object title is a human name ("Vitamin box") | the class name ("Bottle") | the detector only knows its 8 class names |
+| Inter font | Inter if installed, else Segoe UI / system font | no web-font download, so the demo also works offline |
+| Learn swatch pairs (colors not given in the frame's text) | red/green, blue/teal, orange/its gray | pairs chosen to match each card's sentence |
+| Mobile frames ("Camera (Mobile)", "Object Detail") | below 900 px wide the panel stacks under the camera view like a bottom sheet; no separate mobile layout | the screens are optional; the desktop layout is what the video shows |
+
+Not deployed: the free Render tier does not have enough memory for torch, so the midterm service at color-identifier-cv.onrender.com stays as it is. Browsers allow the webcam only on `localhost` or HTTPS, so open the demo at `http://127.0.0.1:5000`. Tests: the `test_web_*` cases in `tests/test_inference_smoke.py` (pages, upload, rejected video and broken file, live frame, calibration, missing weights, and an end-to-end upload with `weights/best.pt`).

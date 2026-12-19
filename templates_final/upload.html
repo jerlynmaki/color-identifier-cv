@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Upload · Color Identifier v2{% endblock %}
+{% block style %}
+  .col { overflow: auto; min-height: 0; }
+  .drop { height: 260px; border: 2px dashed var(--line); border-radius: var(--radius); background: var(--surface);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; }
+  .drop.over { border-color: var(--accent); background: var(--soft); }
+  .drop h2 { font-size: 20px; margin: 6px 0 0; }
+  .drop p { color: var(--muted); margin: 0 0 6px; }
+  .drop svg { color: var(--accent); }
+  .result { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+  .result img { display: block; max-width: 100%; max-height: 46vh; margin: 0 auto; border-radius: 10px; }
+  .result .cap { color: var(--muted); font-size: 13px; margin: 8px 4px 0; }
+  .recent-h { margin: 16px 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px; cursor: pointer; }
+  .card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--soft); }
+  .card .thumb { height: 170px; border-radius: 10px; background: #2b2723 center / contain no-repeat; }
+  .card b { display: block; margin-top: 10px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card span { color: var(--muted); font-size: 13px; }
+  .busy { color: var(--muted); }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } .drop { height: 200px; } }
+{% endblock %}
+
+{% block body %}
+<main class="body">
+  <section class="col">
+    <label class="drop" id="drop">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>
+      <h2>Drop a photo here</h2>
+      <p>JPG or PNG, up to {{ max_mb }} MB · we detect objects and name their colors</p>
+      <span class="btn primary">Choose file</span>
+      <input type="file" id="file" accept=".jpg,.jpeg,.png,.bmp,.webp,image/jpeg,image/png" hidden>
+    </label>
+
+    <div class="result" id="result" hidden>
+      <img id="resImg" alt="Annotated result">
+      <p class="cap" id="resCap"></p>
+    </div>
+
+    <p class="eyebrow recent-h">Recent results</p>
+    <div class="grid" id="grid"><p class="empty">No results yet. Upload a photo to start.</p></div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <p class="eyebrow" id="anaHead">Analysis</p>
+    <div id="sel"><h2 class="obj-title">No image yet</h2><p class="obj-sub">Upload a photo to see its objects and colors.</p></div>
+    <div class="note">
+      <b>Improved since the midterm</b>
+      The detector's box replaces the fixed Sampling Zone. The box is white-balanced, glare is masked, and
+      shaded folds are merged by color family, so a navy object is not split into Purple + Blue.
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="bSpeak">Speak color</button>
+      <button class="btn" id="bCopy">Copy HEX</button>
+      <button class="btn" id="bDownload">Download result</button>
+    </div>
+    <hr class="divider">
+    <p class="eyebrow">In this image</p>
+    <div id="items" style="margin-top:12px"><p class="empty">No objects.</p></div>
+    <p class="foot" id="foot"></p>
+    {% if dev_weights %}<p class="dev-warn">Running with <code>{{ weights }}</code>, a development model. Results for the report use <code>weights/best.pt</code>.</p>{% endif %}
+  </aside>
+</main>
+{% endblock %}
+
+{% block script %}
+<script>
+const MAX_RECENT = 6;
+let results = [];        // newest first: {file, image, detections, wb, server_ms}
+let cur = -1, selIdx = 0;
+try { results = JSON.parse(sessionStorage.getItem('colorid_recent') || '[]'); } catch { results = []; }
+
+function persist() {
+  for (let n = results.length; n >= 0; n--) {           // drop the oldest until it fits in storage
+    try { sessionStorage.setItem('colorid_recent', JSON.stringify(results.slice(0, n))); return; } catch {}
+  }
+}
+
+function summary(r) {
+  const d = r.detections[0];
+  if (!d) return 'no objects found';
+  return d.unknown ? `${d.class_name} · Unknown` : `${d.class_name} · ${d.colors[0].family} ${Math.round(d.colors[0].percent)}%`;
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = results.length ? results.map((r, i) => `
+    <div class="card ${i === cur ? 'sel' : ''}" data-i="${i}">
+      <div class="thumb" style="background-image:url('${r.image}')"></div>
+      <b title="${esc(r.file)}">${esc(r.file)}</b><span>${esc(summary(r))}</span>
+    </div>`).join('') : '<p class="empty">No results yet. Upload a photo to start.</p>';
+
+  const r = results[cur];
+  document.getElementById('result').hidden = !r;
+  if (!r) return;
+  const n = r.detections.length;
+  document.getElementById('resImg').src = r.image;
+  document.getElementById('resCap').textContent = `${r.file} · ${n} object${n === 1 ? '' : 's'} · ${Math.round(r.server_ms)} ms on the server`;
+  document.getElementById('anaHead').innerHTML = `Analysis · <span style="text-transform:none">${esc(r.file)}</span>`;
+  const d = r.detections[selIdx];
+  document.getElementById('sel').innerHTML = d
+    ? `<h2 class="obj-title">${esc(cap(d.class_name))}</h2>
+       <p class="obj-sub">Detected as “${esc(d.class_name)}” · ${Math.round(d.conf * 100)}% confident</p>${colorBlock(d)}`
+    : '<h2 class="obj-title">No object detected</h2><p class="obj-sub">The detector found none of its classes in this photo.</p>';
+  document.getElementById('items').innerHTML = itemList(r.detections, selIdx);
+  document.getElementById('foot').textContent = `White balance: ${r.wb} · ${r.detections.length} detection(s)`;
+}
+
+async function send(file) {
+  if (!file) return;
+  const cap = document.getElementById('resCap');
+  document.getElementById('result').hidden = false;
+  cap.textContent = `Analyzing ${file.name}…`; cap.className = 'cap busy';
+  const fd = new FormData(); fd.append('file', file, file.name);
+  try {
+    const resp = await fetch('/api/upload', { method: 'POST', body: fd });
+    const j = await resp.json().catch(() => ({ error: `HTTP ${resp.status}` }));
+    if (!resp.ok) throw new Error(j.error || `HTTP ${resp.status}`);
+    results.unshift({ file: j.file, image: j.image, detections: j.detections, wb: j.wb, server_ms: j.server_ms });
+    results = results.slice(0, MAX_RECENT); persist();
+    cur = 0; selIdx = 0; cap.className = 'cap'; render();
+  } catch (e) {
+    cap.className = 'cap'; cap.textContent = `Could not analyze ${file.name}: ${e.message}`;
+    if (cur < 0) document.getElementById('resImg').removeAttribute('src');
+    toast(e.message);
+  }
+}
+
+const drop = document.getElementById('drop'), input = document.getElementById('file');
+input.onchange = () => { send(input.files[0]); input.value = ''; };
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => send(e.dataTransfer.files[0]));
+
+document.getElementById('grid').addEventListener('click', e => {
+  const c = e.target.closest('.card'); if (c) { cur = +c.dataset.i; selIdx = 0; render(); }
+});
+document.getElementById('items').addEventListener('click', e => {
+  const row = e.target.closest('.item'); if (row) { selIdx = +row.dataset.i; render(); }
+});
+const selDet = () => results[cur]?.detections[selIdx];
+document.getElementById('bSpeak').onclick = () => speakColor(selDet());
+document.getElementById('bCopy').onclick = () => copyHex(selDet());
+document.getElementById('bDownload').onclick = () => {
+  const r = results[cur]; if (!r) { toast('Upload a photo first'); return; }
+  const a = document.createElement('a');
+  a.href = r.image; a.download = r.file.replace(/\.[^.]+$/, '') + '_annotated.jpg'; a.click();
+};
+
+if (results.length) cur = 0;
+render();
+</script>
+{% endblock %}
