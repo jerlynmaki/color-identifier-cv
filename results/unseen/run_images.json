@@ -1,0 +1,17 @@
+{
+  "weights": "weights/best.pt",
+  "source": "test_media/unseen/images",
+  "conf": 0.25,
+  "iou": 0.5,
+  "imgsz": 640,
+  "track": false,
+  "white_balance": "grayworld",
+  "device": "cpu (AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD)",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "n_images": 34,
+  "n_videos": 0,
+  "n_frames": 34,
+  "n_detections": 24,
+  "ms_per_frame_mean": 208.05,
+  "ms_per_frame_p50": 183.34
+}
