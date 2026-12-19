@@ -1,4 +1,8 @@
 case,expected_family,midterm_family,midterm_pct,v2_family,v2_pct,fixed
+real_fig2_navy_logo_jacket,Blue,Blue,60.0,Blue,93.6,kept
+real_fig3_transparent_bottle,Blue,Gray,58.0,Cyan,57.9,no
+real_fig4_black_mouse,Black,Black,45.0,Black,78.2,kept
+real_fig5_orange_vase,Orange,Gray,39.0,Brown,100.0,no
 synthetic_F1_orange_box_warm_light,Orange,Brown,100.0,Orange,100.0,yes
 synthetic_F2_dark_blue_dim,Blue,Black,100.0,Blue,100.0,yes
 synthetic_F3_navy_logo_folds,Blue,Purple,52.0,Blue,100.0,yes

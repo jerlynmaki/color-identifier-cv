@@ -26,6 +26,11 @@ Manifest conventions (see ``test_media/unseen/README.md``):
 * One row per **ground-truth object**: a scene with 3 objects has 3 rows with the same
   ``file``. A negative scene (no target class) has one row with
   ``expected_class=none`` and ``expected_color_family=none``.
+* An **out-of-distribution object** (a real object outside the 8 classes, e.g. a stand-in
+  for a midterm failure object) has ``expected_class=none`` but a real
+  ``expected_color_family``: the detector is expected to miss it, and its color is
+  scored in the C2 regression set. Its note starts with
+  ``out-of-distribution class – expected miss``.
 * ``is_midterm_failure_case`` is ``yes`` or ``no``.
 
 Usage::
@@ -271,8 +276,8 @@ def check_manifest(rep: Report, manifest: Path, images: list[Path], videos: list
             errs.append(f"expected_class '{r['expected_class']}' not in {classes} or '{NONE}'")
         if families and r["expected_color_family"] and r["expected_color_family"] not in fam_ok:
             errs.append(f"expected_color_family '{r['expected_color_family']}' not in {sorted(fam_ok)}")
-        if (r["expected_class"] == NONE) != (r["expected_color_family"] == NONE):
-            errs.append(f"expected_class and expected_color_family must both be '{NONE}' for a negative")
+        if r["expected_class"] != NONE and r["expected_color_family"] == NONE:
+            errs.append(f"expected_color_family is '{NONE}' but expected_class is '{r['expected_class']}'")
         if r["is_midterm_failure_case"] and r["is_midterm_failure_case"] not in YES_NO:
             errs.append(f"is_midterm_failure_case '{r['is_midterm_failure_case']}' not in {sorted(YES_NO)}")
         for e in errs:
@@ -294,7 +299,10 @@ def check_manifest(rep: Report, manifest: Path, images: list[Path], videos: list
     per_class = Counter(r["expected_class"] for r in rows if r["expected_class"] != NONE)
     lighting = Counter(r["lighting"] for r in {r["file"].strip(): r for r in rows}.values())
     failures = {r["file"].strip() for r in rows if r["is_midterm_failure_case"] == "yes"}
-    negatives = {r["file"].strip() for r in rows if r["expected_class"] == NONE}
+    negatives = {r["file"].strip() for r in rows
+                 if r["expected_class"] == NONE and r["expected_color_family"] == NONE}
+    ood = {r["file"].strip() for r in rows
+           if r["expected_class"] == NONE and r["expected_color_family"] != NONE}
     multi = [f for f, c in per_file.items() if c > 1]
 
     rep.add("")
@@ -313,6 +321,9 @@ def check_manifest(rep: Report, manifest: Path, images: list[Path], videos: list
         "dark blue item, navy logo shirt, glass bottle)")
     (rep.ok if negatives else gap)(f"negative scenes (expected_class={NONE}): {len(negatives)}")
     (rep.ok if multi else gap)(f"multi-object scenes: {len(multi)}")
+    if ood:
+        rep.ok(f"out-of-distribution objects (expected miss, color scored in C2): {len(ood)} "
+               f"({', '.join(sorted(Path(f).name for f in ood))})")
 
 
 def main(argv: list[str] | None = None) -> int:

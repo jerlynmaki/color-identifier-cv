@@ -53,6 +53,43 @@ from colorid.types import BBox, ColorResult  # noqa: E402
 FIELDS = ["case", "expected_family", "midterm_family", "midterm_pct", "v2_family", "v2_pct", "fixed"]
 
 
+@dataclass(frozen=True)
+class Reported:
+    """A midterm result as printed in the midterm report, for the original object."""
+
+    figure: str
+    obj: str
+    shares: tuple[tuple[str, float], ...]  # (color name as printed, percent)
+    failure: bool  # True if the midterm got this object wrong
+
+
+# The documented "before" values. Source: midterm report (docs/report, midterm
+# documentation), Figs. 2-5. The original objects are no longer available, so the real
+# cases are stand-ins photographed for v2 (test_media/unseen/regression/cases.csv). The
+# midterm_* columns of regression.csv are measured live on the stand-in photo with the
+# frozen color.py. These figures are printed next to them and are never mixed into the CSV.
+MIDTERM_REPORTED: dict[str, Reported] = {
+    "real_fig2_navy_logo_jacket": Reported("Fig. 2", "navy logo pouch",
+                                           (("Pink", 47.0), ("Purple", 37.0), ("Blue", 16.0)), True),
+    "real_fig3_transparent_bottle": Reported("Fig. 3", "transparent blue bottle",
+                                             (("Cyan", 71.0), ("Blue", 29.0)), True),
+    "real_fig4_black_mouse": Reported("Fig. 4", "black A4Tech mouse", (("Black", 100.0),), False),
+    "real_fig5_orange_vase": Reported("Fig. 5", "orange vitamin box", (("Khaki", 36.5),), True),
+}
+
+
+def reported_text(r: Reported) -> str:
+    """'Fig. 2 navy logo pouch: Pink 47% / Purple 37% / Blue 16%'."""
+    return f"{r.figure} {r.obj}: " + " / ".join(f"{n} {p:g}%" for n, p in r.shares)
+
+
+def is_failure_case(name: str) -> bool:
+    """Synthetic F1-F5 sims, and real cases the midterm report shows as wrong."""
+    if name in MIDTERM_REPORTED:
+        return MIDTERM_REPORTED[name].failure
+    return name.startswith("real_") or name.split("_")[1].startswith("F")
+
+
 @dataclass
 class Case:
     """One regression case: an image, the box to analyse and the expected family."""
@@ -266,7 +303,8 @@ def save_figure(rows: list[dict], cases: list[Case], details: list[tuple], out: 
         axes[i, 0].imshow(img[..., ::-1])
         axes[i, 0].axis("off")
         label = case.name.replace("synthetic_", "syn ").replace("real_", "real ")
-        axes[i, 0].set_title(label, fontsize=7)
+        rep = MIDTERM_REPORTED.get(case.name)
+        axes[i, 0].set_title(label + (f"\nreport {reported_text(rep)}" if rep else ""), fontsize=6)
         tgt = f"expected {case.expected}" + (" (secondary)" if case.target == "secondary" else "")
         _bar(axes[i, 1], mid, FAMILY_SWATCH, f"midterm: {row['midterm_family']}  [{tgt}]")
         _bar(axes[i, 2], v2, FAMILY_SWATCH, f"v2: {row['v2_family']}  -> fixed = {row['fixed']}")
@@ -330,7 +368,12 @@ def main() -> None:
     for r in rows:
         print(f"{r['case']:{width}}  {r['expected_family']:8}  {r['midterm_family']:7} {float(r['midterm_pct']):5.1f}%"
               f"   {r['v2_family']:7} {float(r['v2_pct']):5.1f}%   {r['fixed']}")
-    fails = [r for r in rows if r["case"].split("_")[1].startswith("F") or r["case"].startswith("real_")]
+    shown = [r for r in rows if r["case"] in MIDTERM_REPORTED]
+    if shown:
+        print("\nmidterm report (original objects; the rows above are measured on the stand-ins):")
+        for r in shown:
+            print(f"  {r['case']:{width}}  {reported_text(MIDTERM_REPORTED[r['case']])}")
+    fails = [r for r in rows if is_failure_case(r["case"])]
     n_fixed = sum(r["fixed"] == "yes" for r in fails)
     n_regr = sum(r["fixed"] == "regressed" for r in rows)
     print(f"\nfailure cases fixed: {n_fixed}/{len(fails)}   regressions (any case): {n_regr}/{len(rows)}")
