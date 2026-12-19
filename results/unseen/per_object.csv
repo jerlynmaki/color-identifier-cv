@@ -1,0 +1,46 @@
+file,media_type,lighting,expected_class,expected_color_family,also_ok,is_midterm_failure_case,detected,frames,conf,pred_family,pred_pct,second_family,color_top1,color_top2
+test_media/unseen/images/img_001.jpg,image,daylight,bottle,Purple,,no,1,1,0.7157,Purple,93.1,Gray,1,1
+test_media/unseen/images/img_002.jpg,image,daylight,cup,White,,no,1,1,0.8673,Brown,82.6,White,0,1
+test_media/unseen/images/img_003.jpg,image,daylight,book,Pink,,no,0,0,,,,,0,0
+test_media/unseen/images/img_004.jpg,image,daylight,cell phone,Green,Cyan,no,0,0,,,,,0,0
+test_media/unseen/images/img_005.jpg,image,daylight,backpack,Black,,no,0,0,,,,,0,0
+test_media/unseen/images/img_006.jpg,image,daylight,handbag,Brown,,no,0,0,,,,,0,0
+test_media/unseen/images/img_007.jpg,image,daylight,umbrella,Red,,no,1,1,0.3430,Gray,51.3,Pink,0,0
+test_media/unseen/images/img_008.jpg,image,daylight,teddy bear,Black,,no,1,1,0.8253,Blue,82.3,Pink,0,0
+test_media/unseen/images/img_009.jpg,image,warm_indoor,bottle,Purple,,no,1,1,0.5148,Purple,90.8,Brown,1,1
+test_media/unseen/images/img_010.jpg,image,warm_indoor,cup,White,,no,1,1,0.7578,Brown,50.0,Gray,0,0
+test_media/unseen/images/img_011.jpg,image,warm_indoor,book,Pink,,no,0,0,,,,,0,0
+test_media/unseen/images/img_012.jpg,image,warm_indoor,cell phone,Green,Cyan,no,0,0,,,,,0,0
+test_media/unseen/images/img_013.jpg,image,warm_indoor,backpack,Black,,no,1,1,0.5487,Black,100.0,,1,1
+test_media/unseen/images/img_014.jpg,image,warm_indoor,handbag,Brown,,no,1,1,0.2676,Brown,86.3,Black,1,1
+test_media/unseen/images/img_015.jpg,image,warm_indoor,umbrella,Red,,no,0,0,,,,,0,0
+test_media/unseen/images/img_016.jpg,image,warm_indoor,teddy bear,Black,,no,1,1,0.9649,Black,64.5,Gray,1,1
+test_media/unseen/images/img_017.jpg,image,dim,bottle,Purple,,no,1,1,0.7972,Blue,100.0,,0,0
+test_media/unseen/images/img_018.jpg,image,dim,cup,White,,no,1,1,0.7579,Black,100.0,,0,0
+test_media/unseen/images/img_019.jpg,image,dim,book,Pink,,no,0,0,,,,,0,0
+test_media/unseen/images/img_020.jpg,image,dim,cell phone,Green,Cyan,no,0,0,,,,,0,0
+test_media/unseen/images/img_021.jpg,image,dim,backpack,Black,,no,1,1,0.5797,Black,100.0,,1,1
+test_media/unseen/images/img_022.jpg,image,dim,handbag,Brown,,no,0,0,,,,,0,0
+test_media/unseen/images/img_023.jpg,image,dim,umbrella,Red,,no,0,0,,,,,0,0
+test_media/unseen/images/img_024.jpg,image,dim,teddy bear,Black,,no,1,1,0.8413,Black,73.4,Gray,1,1
+test_media/unseen/images/img_025.jpg,image,warm_indoor,none,Orange,,yes,0,0,,,,,0,0
+test_media/unseen/images/img_026.jpg,image,mixed,bottle,Blue,Cyan,yes,1,1,0.7142,Cyan,47.3,Gray,1,1
+test_media/unseen/images/img_027.jpg,image,mixed,none,Blue,,yes,0,0,,,,,0,0
+test_media/unseen/images/img_028.jpg,image,mixed,none,Black,,no,0,0,,,,,0,0
+test_media/unseen/images/img_029.jpg,image,mixed,none,none,,no,0,0,,,,,0,0
+test_media/unseen/images/img_030.jpg,image,mixed,none,none,,no,0,0,,,,,0,0
+test_media/unseen/images/img_031.jpg,image,warm_indoor,none,none,,no,0,0,,,,,0,0
+test_media/unseen/images/img_032.jpg,image,mixed,bottle,Purple,,no,1,1,0.3776,Blue,77.1,Gray,0,0
+test_media/unseen/images/img_032.jpg,image,mixed,cup,White,,no,1,1,0.7918,Brown,56.5,Gray,0,0
+test_media/unseen/images/img_032.jpg,image,mixed,teddy bear,Black,,no,1,1,0.7932,Black,69.9,Gray,1,1
+test_media/unseen/images/img_033.jpg,image,warm_indoor,handbag,Brown,,no,0,0,,,,,0,0
+test_media/unseen/images/img_033.jpg,image,warm_indoor,book,Pink,,no,0,0,,,,,0,0
+test_media/unseen/images/img_034.jpg,image,warm_indoor,backpack,Black,,no,1,1,0.8866,Brown,51.4,Red,0,0
+test_media/unseen/images/img_034.jpg,image,warm_indoor,umbrella,Red,,no,0,0,,,,,0,0
+test_media/unseen/videos/vid_01.mp4,video,mixed,cup,White,,no,1,620,0.9152,Gray,54.9,Brown,0,0
+test_media/unseen/videos/vid_01.mp4,video,mixed,teddy bear,Black,,no,1,104,0.5251,Gray,51.5,Black,0,1
+test_media/unseen/videos/vid_01.mp4,video,mixed,bottle,Purple,,no,1,620,0.8482,Purple,86.3,Gray,1,1
+test_media/unseen/videos/vid_02.mp4,video,warm_indoor,backpack,Black,,no,1,470,0.8550,Gray,54.0,Blue,0,0
+test_media/unseen/videos/vid_02.mp4,video,warm_indoor,umbrella,Red,,no,0,0,,,,,0,0
+test_media/unseen/videos/vid_03.mp4,video,warm_indoor,handbag,Brown,,no,1,70,0.3281,Brown,73.5,Gray,1,1
+test_media/unseen/videos/vid_03.mp4,video,warm_indoor,book,Pink,,no,0,2,,,,,0,0

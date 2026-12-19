@@ -1,0 +1,14 @@
+file,media_type,class_name,conf,dominant_family,frames,reason
+test_media/unseen/images/img_020.jpg,image,teddy bear,0.4427,Yellow,1,wrong class
+test_media/unseen/images/img_020.jpg,image,teddy bear,0.2917,Black,1,wrong class
+test_media/unseen/images/img_025.jpg,image,bottle,0.3075,Brown,1,out-of-distribution object
+test_media/unseen/images/img_034.jpg,image,backpack,0.8248,Brown,1,duplicate box
+test_media/unseen/images/img_034.jpg,image,backpack,0.3836,Gray,1,duplicate box
+test_media/unseen/images/img_034.jpg,image,bottle,0.2504,Brown,1,wrong class
+test_media/unseen/videos/vid_01.mp4,video,book,0.3308,Gray,72,wrong class track
+test_media/unseen/videos/vid_01.mp4,video,book,0.4192,Pink,42,wrong class track
+test_media/unseen/videos/vid_02.mp4,video,bottle,0.4376,Green,81,wrong class track
+test_media/unseen/videos/vid_02.mp4,video,handbag,0.3505,Beige,15,wrong class track
+test_media/unseen/videos/vid_02.mp4,video,teddy bear,0.3777,Gray,40,wrong class track
+test_media/unseen/videos/vid_02.mp4,video,teddy bear,0.3941,Gray,18,wrong class track
+test_media/unseen/videos/vid_02.mp4,video,teddy bear,0.3543,Gray,69,wrong class track

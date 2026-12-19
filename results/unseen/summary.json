@@ -1,0 +1,154 @@
+{
+  "weights": "weights/best.pt",
+  "n_images": 34,
+  "n_videos": 3,
+  "n_gt_objects": 39,
+  "det_recall": 0.5897,
+  "false_positives": 13,
+  "mean_conf": 0.6877,
+  "color_top1_acc": 0.4783,
+  "color_top2_acc": 0.5652,
+  "midterm_baseline_acc": 0.83,
+  "cpu_ms_per_frame": 292.76,
+  "device": "cpu (AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD)",
+  "n_detected": 23,
+  "n_color_top1": 11,
+  "n_color_top2": 13,
+  "conf_std": 0.2032,
+  "conf_min": 0.2676,
+  "conf_max": 0.9649,
+  "mean_conf_fp": 0.3973,
+  "false_positives_by_media": {
+    "image": 6,
+    "video": 7
+  },
+  "video_flicker_tracks": 5,
+  "by_media": {
+    "image": {
+      "gt": 32,
+      "detected": 18,
+      "det_recall": 0.5625,
+      "color_top1": 9,
+      "color_top2": 10
+    },
+    "video": {
+      "gt": 7,
+      "detected": 5,
+      "det_recall": 0.7143,
+      "color_top1": 2,
+      "color_top2": 3
+    }
+  },
+  "by_lighting": {
+    "daylight": {
+      "gt": 8,
+      "detected": 4,
+      "det_recall": 0.5,
+      "color_top1": 1,
+      "color_top2": 2
+    },
+    "dim": {
+      "gt": 8,
+      "detected": 4,
+      "det_recall": 0.5,
+      "color_top1": 2,
+      "color_top2": 2
+    },
+    "mixed": {
+      "gt": 7,
+      "detected": 7,
+      "det_recall": 1.0,
+      "color_top1": 3,
+      "color_top2": 4
+    },
+    "warm_indoor": {
+      "gt": 16,
+      "detected": 8,
+      "det_recall": 0.5,
+      "color_top1": 5,
+      "color_top2": 5
+    }
+  },
+  "by_class": {
+    "backpack": {
+      "gt": 5,
+      "detected": 4,
+      "det_recall": 0.8,
+      "color_top1": 2,
+      "color_top2": 2
+    },
+    "book": {
+      "gt": 5,
+      "detected": 0,
+      "det_recall": 0.0,
+      "color_top1": 0,
+      "color_top2": 0
+    },
+    "bottle": {
+      "gt": 6,
+      "detected": 6,
+      "det_recall": 1.0,
+      "color_top1": 4,
+      "color_top2": 4
+    },
+    "cell phone": {
+      "gt": 3,
+      "detected": 0,
+      "det_recall": 0.0,
+      "color_top1": 0,
+      "color_top2": 0
+    },
+    "cup": {
+      "gt": 5,
+      "detected": 5,
+      "det_recall": 1.0,
+      "color_top1": 0,
+      "color_top2": 1
+    },
+    "handbag": {
+      "gt": 5,
+      "detected": 2,
+      "det_recall": 0.4,
+      "color_top1": 2,
+      "color_top2": 2
+    },
+    "teddy bear": {
+      "gt": 5,
+      "detected": 5,
+      "det_recall": 1.0,
+      "color_top1": 3,
+      "color_top2": 4
+    },
+    "umbrella": {
+      "gt": 5,
+      "detected": 1,
+      "det_recall": 0.2,
+      "color_top1": 0,
+      "color_top2": 0
+    }
+  },
+  "runs": {
+    "run_images": {
+      "source": "test_media/unseen/images",
+      "track": false,
+      "n_frames": 34,
+      "ms_per_frame_mean": 208.05,
+      "ms_per_frame_p50": 183.34
+    },
+    "run_videos": {
+      "source": "test_media/unseen/videos",
+      "track": true,
+      "n_frames": 1571,
+      "ms_per_frame_mean": 294.59,
+      "ms_per_frame_p50": 261.29
+    },
+    "run_webcam": {
+      "source": "0",
+      "track": true,
+      "n_frames": 384,
+      "ms_per_frame_mean": 178.68,
+      "ms_per_frame_p50": 172.03
+    }
+  },
+  "notes": "Matching is by class within a file (the manifest has no boxes). mean_conf is over detected GT objects (images: matched box; videos: mean over the longest track). cpu_ms_per_frame is the frame-weighted mean of detection + color time over the batch image and video runs."
+}
