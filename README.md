@@ -8,7 +8,7 @@ RGB, HEX). The midterm app (`color.py`, `web.py`) is kept unchanged as the basel
 
 | | Link |
 |---|---|
-| Video (YouTube) | _added at upload (D4)_ |
+| Video (YouTube) | https://youtu.be/W-J3-hKznVU (Unlisted) |
 | Midterm web demo | https://color-identifier-cv.onrender.com/ |
 | Dataset | `colorid-objects` v1: COCO 2017 8-class subset, https://cocodataset.org (annotations CC BY 4.0, images Flickr terms of use); see `data/DATASET_CARD.md` |
 | Final documentation | [`docs/FINAL_DOCUMENTATION.md`](docs/FINAL_DOCUMENTATION.md) · [PDF](docs/FINAL_DOCUMENTATION.pdf) |
@@ -40,6 +40,14 @@ python train.py --data datasets/colorid-objects-v1/data.yaml --model yolov8s.pt 
 python evaluate.py --weights weights/best.pt --data datasets/colorid-objects-v1/data.yaml --split test
 ```
 
+Optional v2 web demo (Camera, Upload and Learn screens from the Figma design, Step C6):
+
+```bash
+python web_final.py --weights weights/best.pt --port 5000   # then open http://127.0.0.1:5000 (the webcam needs localhost)
+```
+
+It is not deployed: the free Render tier runs out of memory with torch. The midterm Render service stays as it is.
+
 ## Results (v2)
 
 Detector (`weights/best.pt`, YOLOv8s, 40 epochs, Colab Tesla T4), from `results/metrics/metrics_{val,test}.json`:
@@ -61,6 +69,7 @@ The midterm's 0.83 comes from 6 hand-placed trials, so the two color numbers are
 ## Repository layout
 
 See `ai/CLAUDE.md` §3. Checks: `ruff check .`, `pytest -q`, `python scripts/verify_contracts.py --stream all`.
+Rubric self-check: [`docs/RUBRIC_SELF_CHECK.md`](docs/RUBRIC_SELF_CHECK.md). Release tag: `v2.0-final`.
 
 ---
 

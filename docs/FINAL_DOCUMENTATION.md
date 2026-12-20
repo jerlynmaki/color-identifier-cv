@@ -3,13 +3,13 @@
 <!--
 Assembled in Step D3 (owner Dev D) from docs/sections/01_dataset.md (A5), 02_training.md (B5), 03_testing.md (C5).
 Every number is copied from a file in results/ (named next to it); none is new. Figures are copies in docs/assets/.
-Still to fill: video link (D4), submission date (D5), Figma frames + midterm UI screenshot in §3.1 (see the comment there).
+Video link and date filled in Step D5. Still open: Figma frame + midterm UI screenshot in §3.1 (see the comment there).
 -->
 
 **Course:** CSC 126 – Computer Vision, Final Project (Option 1: improve the midterm project)
 **Repository:** https://github.com/jerlynmaki/color-identifier-cv
-**Video (YouTube, Unlisted/Public):** _link added at upload (Step D4)_
-**Submission date:** _December 2026 (Step D5)_
+**Video (YouTube, Unlisted):** https://youtu.be/W-J3-hKznVU
+**Submission date:** December 20, 2026
 
 ## 1. Group members and roles
 
@@ -78,7 +78,7 @@ frame "A1 · Daylight (Light)". `inference.py` (Step C3) draws this camera view 
 | Objects per frame | One | Several, each with its own label |
 
 Where OpenCV differs from the Figma: the top bar with Camera/Upload/Learn tabs belongs to the optional web demo (C6,
-not built); the object title is the class name, since the detector knows only class names; "Speak color" and
+`web_final.py`); the object title is the class name, since the detector knows only class names; "Speak color" and
 "Copy HEX" are not drawn, because OpenCV has neither text-to-speech nor a clipboard (the HEX is printed instead); and
 the Inter font is replaced by Segoe UI / Arial / DejaVu Sans.
 
