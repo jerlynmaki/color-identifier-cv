@@ -3,7 +3,7 @@
 <!--
 Assembled in Step D3 (owner Dev D) from docs/sections/01_dataset.md (A5), 02_training.md (B5), 03_testing.md (C5).
 Every number is copied from a file in results/ (named next to it); none is new. Figures are copies in docs/assets/.
-Video link and date filled in Step D5. Still open: Figma frame + midterm UI screenshot in §3.1 (see the comment there).
+Video link, date, Figma frame and midterm UI screenshot (§3.1) filled in Step D5.
 -->
 
 **Course:** CSC 126 – Computer Vision, Final Project (Option 1: improve the midterm project)
@@ -28,7 +28,7 @@ Render, https://color-identifier-cv.onrender.com/) that names the colors of the 
 glare removal, background subtraction (absdiff, threshold 28), morphological open/close, K-Means in LAB, a
 77-shade palette mapped to 13 simple color names, and a moving average (α = 0.25).
 
-**Midterm result:** 5 of 6 trials correct (83%): desktop 4/4, web 1/2 (source: midterm report).
+**Midterm result:** 5 of 6 trials correct (83%): desktop 4/4, web 1/2 (source: midterm report, `docs/report/midterm_report.pdf`, Table 1).
 
 | # | Midterm failure | Likely cause |
 |---|---|---|
@@ -82,13 +82,19 @@ Where OpenCV differs from the Figma: the top bar with Camera/Upload/Learn tabs b
 "Copy HEX" are not drawn, because OpenCV has neither text-to-speech nor a clipboard (the HEX is printed instead); and
 the Inter font is replaced by Segoe UI / Arial / DejaVu Sans.
 
-<!-- TODO (Dev D, before the PDF is final): add docs/assets/figma_camera.png (export frame "A1 · Daylight (Light)"
-     from Figma: Export → PNG 2x; the Figma MCP export hit the Starter-plan limit) and a midterm color.py window
-     screenshot (docs/assets/midterm_ui.png, from the midterm report), then re-export the PDF. -->
+![Midterm color.py window](assets/midterm_ui.png){width=44%}
+
+*Figure 3.2. Before: the midterm `color.py` window (midterm report Fig. 1, `docs/report/midterm_report.pdf`). The
+user must hold the object inside the fixed, centered Sampling Zone; one zone, one color list.*
+
+![Figma camera-first design](assets/figma_camera.png){width=50%}
+
+*Figure 3.3. After (design): Figma frame "A1 · Daylight (Light)". This is a design mockup; its objects, confidences
+and 24 FPS are illustrative, not measured results.*
 
 ![v2 overlay on an unseen photo](assets/unseen_img_032.jpg){width=26%}
 
-*Figure 3.2. v2 output on unseen photo `img_032` (`results/unseen/annotated/img_032.jpg`): three objects, each with
+*Figure 3.4. After (built): v2 output on unseen photo `img_032` (`results/unseen/annotated/img_032.jpg`): three objects, each with
 its own yellow box and color label, without aiming at a zone.*
 
 **What changed for a colorblind user.** The user no longer has to aim an object at a zone. They hold it up anywhere
@@ -480,4 +486,4 @@ python scripts/score_unseen.py --pred results/unseen/predictions.csv --manifest 
 5. W3C, CSS Color Module Level 4, named colors, https://www.w3.org/TR/css-color-4/ (68 palette entries in
    `colorid/palettes/colors.csv`); the other 77 come from the midterm `color.py` palette.
 6. Figma design: "Color Identifier v2 – Camera-First UI" (§3.1 link).
-7. Midterm project: CSC 126 Midterm, "Real-Time Object Color Identifier for Colorblind Individuals" (this repository, `color.py`).
+7. Midterm project: CSC 126 Midterm, "Real-Time Object Color Identifier for Colorblind Individuals" (this repository, `color.py`; report: `docs/report/midterm_report.pdf`).

@@ -28,13 +28,12 @@ in `results/`. Time codes are the planned ones from `docs/video/SCRIPT.md`; the 
 | Dataset credit | Doc §4.1 and §10, README: COCO 2017, https://cocodataset.org, annotations CC BY 4.0, images Flickr terms of use | ✅ |
 | Link in the class Google Sheet before Dec 20, 2026, 11:59 PM | — | ☐ humans: paste https://youtu.be/W-J3-hKznVU into the sheet |
 
-## Known gaps (not below the top band, but written down)
+## Known gaps (none below the top band; written down)
 
-1. **Figma frame image in §3.1.** The doc links the Figma file and compares the two UIs in a table, and Figure 3.2
-   shows the v2 overlay on a real photo. The exported Figma frame (`docs/assets/figma_camera.png`) and a midterm UI
-   screenshot are not in the doc: the Figma export hit the Starter-plan limit and the midterm report is not in the
-   repo. Fix: export frame "A1 · Daylight (Light)" as PNG 2x, add it under §3.1, re-export the PDF.
-2. **Midterm report PDF** (`docs/report/`) is not committed (Dev C's request, open in `docs/handoff/D.md`). The
-   midterm numbers in `scripts/color_regression.py` cite it. Fix: whoever has the PDF commits it.
+1. **UI redesign figures (§3.1): closed.** Figure 3.2 (midterm `color.py` window, `docs/assets/midterm_ui.png`, from
+   the midterm report's Fig. 1), Figure 3.3 (Figma frame "A1 · Daylight (Light)", `docs/assets/figma_camera.png`,
+   captioned as a design mockup with illustrative numbers) and Figure 3.4 (v2 output on a real unseen photo).
+2. **Midterm report: closed.** `docs/report/midterm_report.pdf` is committed; it is the source of the 83% baseline
+   (Table 1) and of the midterm values in `scripts/color_regression.py` (Figs. 2–5).
 3. **ultralytics version.** Training ran on 8.3.253 (Colab) and local inference and tests on 8.4.249. Both are inside
    `ultralytics>=8.3.0,<9`, so the range is kept rather than pinned to `<8.4`.
